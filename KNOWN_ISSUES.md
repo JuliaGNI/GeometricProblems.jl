@@ -46,3 +46,19 @@ Defects found during review and recorded, not fixed.
   first section, before any symplectic Euler call. `examples/harmonic_oscillator.jl` passes
   `Ref(params)`.
 - **Fix:** pass `default_parameters()` as `harmonic_oscillator.jl` does, and run the script.
+
+## KI-7 · `LotkaVolterra2d.daeproblem` does not move under a projection of `Gauss(1)`
+
+- **Kind:** not verified
+- **Evidence:** the plain DAE has the state `(q, v)` with `v̇ = 0` in its vector field
+  `lotka_volterra_2d_v_dae`, so every change of `v` comes through `λ`. On
+  `daeproblem(timespan = (0.0, 1.0), timestep = 0.1)`, `SymmetricProjection(Gauss(1))` and
+  `MidpointProjection(Gauss(1))` return `[2.0, 1.0, 2.0, 1.0]` at every step, with `ϕ` at
+  round-off, while `odeproblem` with `Gauss(8)` ends at `[1.6268, 3.8765]`.
+  `SymmetricProjection(Gauss(2))` ends at `[1.6387, 3.8555, -3.0406, 2.4625]`. The functions
+  `v`, `u` and `ϕ` evaluate as written at `q₀`. Whether the cause is the formulation or the
+  projection in GeometricIntegrators is open; the harmonic oscillator's `daeproblem` under
+  `SymmetricProjection(Gauss(1))` follows its ODE. Found in the pull request that fixes the
+  default `λ₀` of `daeproblem`.
+- **Fix:** find which side stalls the step, then either give `v` its dynamics in the vector field
+  or fix the projection.
