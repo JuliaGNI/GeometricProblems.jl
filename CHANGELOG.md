@@ -19,7 +19,7 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 
 ### Tests
 
-- **`test/lotka_volterra_2d.jl` checks that the default `λ₀` of `daeproblem` has as many components as `ϕ` writes and keeps the element type of `q₀`, and that `SymmetricProjection(Gauss(1))` integrates it with two multipliers and `ϕ` at round-off at every step.** On the old default the length check fails (4 against 2) and the integration throws `SingularException`. The integration does not move the state; KI-7 records that.
+- **`test/lotka_volterra_2d.jl` checks that the default `λ₀` of `daeproblem` has as many components as `ϕ` writes and keeps the element type of `q₀`, and that `SymmetricProjection(Gauss(1))` integrates it with two multipliers and `ϕ` at round-off at every step.** On the old default the length check fails (4 against 2) and the integration throws `SingularException`. The integration does not move the state, because of JuliaGNI/GeometricIntegrators.jl#293 (KI-7); a `@test_broken` asserts that the state moves.
 
 ## [0.10.2] — 2026-11-20
 

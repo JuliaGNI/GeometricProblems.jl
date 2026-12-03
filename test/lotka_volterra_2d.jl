@@ -55,4 +55,7 @@ end
         LotkaVolterra2d.lotka_volterra_2d_ϕ_dae(ϕₙ, sol.t[n], sol.q[n], parameters(dae))
         @test norm(ϕₙ, Inf) ≤ 100 * eps()
     end
+
+    # The exact solution moves by O(1) on [0, 1]; the projection with R∞ = -1 stays at q₀.
+    @test_broken !isapprox(sol.q[end], sol.q[begin]; rtol = 1e-3)  # JuliaGNI/GeometricIntegrators.jl#293
 end
