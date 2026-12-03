@@ -56,6 +56,9 @@ end
         @test norm(ϕₙ, Inf) ≤ 100 * eps()
     end
 
-    # The exact solution moves by O(1) on [0, 1]; the projection with R∞ = -1 stays at q₀.
-    @test_broken !isapprox(sol.q[end], sol.q[begin]; rtol = 1e-3)  # JuliaGNI/GeometricIntegrators.jl#293
+    # Against the ODE solution, the projection with R∞ = -1 stays at q₀ with an error of 0.69;
+    # with R∞ = 1 the error is 5.7e-3.
+    ref = integrate(odeproblem(timespan = (0.0, 1.0), timestep = 0.1), Gauss(8))
+    err = maximum(n -> norm(sol.q[n][1:2] - ref.q[n]) / norm(ref.q[n]), eachindex(ref.q))
+    @test_broken err < 2e-2  # JuliaGNI/GeometricIntegrators.jl#293
 end

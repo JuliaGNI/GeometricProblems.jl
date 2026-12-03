@@ -57,8 +57,11 @@ Defects found during review and recorded, not fixed.
   round-off, while `odeproblem` with `Gauss(8)` ends at `[1.6268, 3.8765]`. The sign of `R∞`
   alone decides it: Gauss(1) and Gauss(2) with `R∞ = +1` end at
   `[1.6387, 3.8555, -3.0406, 2.4625]`, and both with `R∞ = −1` stay at the initial state. The
-  projection takes `R∞` from the tableau, as Chan, Chartier and Murua (2004) do for an inner step
-  with stage multipliers, but its inner step on a `DAEProblem` evaluates only `v`. With
-  `R∞ = −1` and `u` independent of the state, the two corrections then cancel on `v`. Found in
-  JuliaGNI/GeometricProblems.jl#136.
-- **Fix:** in GeometricIntegrators, see JuliaGNI/GeometricIntegrators.jl#293.
+  projection takes `R∞` from the tableau, as Chan, Chartier and Murua (2004,
+  doi:10.1007/s00211-003-0499-0) do for an inner step with stage multipliers, but its inner step
+  on a `DAEProblem` evaluates only `v`. With `R∞ = −1` and `u` independent of the state, the two
+  corrections then cancel on `v`. Found in JuliaGNI/GeometricProblems.jl#136.
+- **Fix:** in GeometricIntegrators, JuliaGNI/GeometricIntegrators.jl#294 for #293; the first
+  release with it is 0.20. Then, in this repository, add `"0.20"` to the GeometricIntegrators
+  entry of `test/Project.toml`, turn the `@test_broken` of `test/lotka_volterra_2d.jl` into
+  `@test`, and remove this entry.
