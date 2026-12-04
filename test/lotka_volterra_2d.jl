@@ -56,9 +56,9 @@ end
         @test norm(ϕₙ, Inf) ≤ 100 * eps()
     end
 
-    # Against the ODE solution, the projection with R∞ = -1 stays at q₀ with an error of 0.69;
-    # with R∞ = 1 the error is 5.7e-3.
+    # Against the ODE solution, the projection with its default R∞ = 1 on a DAEProblem has an
+    # error of 5.7e-3; with R∞ = -1 it stays at q₀, with an error of 0.69.
     ref = integrate(odeproblem(timespan = (0.0, 1.0), timestep = 0.1), Gauss(8))
     err = maximum(n -> norm(sol.q[n][1:2] - ref.q[n]) / norm(ref.q[n]), eachindex(ref.q))
-    @test_broken err < 2e-2  # JuliaGNI/GeometricIntegrators.jl#293
+    @test err < 2e-2
 end

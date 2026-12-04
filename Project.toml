@@ -17,7 +17,9 @@ Reexport = "189a3867-3050-52da-a836-e630ba90ab69"
 [compat]
 Documenter = "1"
 EulerLagrange = "0.5.2"
-GeometricBase = "0.15.0"
+# GeometricIntegrators 0.20, the floor of the test environment, requires GeometricBase 0.15.5, so
+# no lower 0.15.x resolves together with the tests.
+GeometricBase = "0.15.5"
 # `WienerProcess`, which the KuboOscillator builders pass as the noise object, first appears in
 # 0.21.3 — an earlier 0.21.x loads but throws when a builder is called. The bound is 0.21.5, the
 # first release for GeometricBase 0.15.
