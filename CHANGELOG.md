@@ -17,10 +17,14 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 
 - **LotkaVolterra2d's `daeproblem` defaults `λ₀` to the two components of its constraint**, `zeros(eltype(q₀), 2)`. The default was `zero(q₀)`, with the four components of the state `(q, v)`, while `lotka_volterra_2d_ϕ_dae` has two and `lotka_volterra_2d_u_dae` reads only `λ[1:2]`. A projection method then solved for two multipliers that no equation determines: `integrate(daeproblem(), SymmetricProjection(Gauss(1)))` threw `SingularException`. LotkaVolterra2dGauge, LotkaVolterra2dSingular and LotkaVolterra2dSymmetric include the same constructor and get the same fix. The other DAE constructors of the package already match their constraints.
 
+### Changed
+
+- **The `GeometricBase` floor rises from 0.15.0 to 0.15.5** (compat only, no change of behaviour). GeometricIntegrators 0.20, the floor of the test environment, requires GeometricBase 0.15.5, so no lower 0.15.x resolves together with the tests.
+
 ### Tests
 
 - **`test/lotka_volterra_2d.jl` checks that the default `λ₀` of `daeproblem` has as many components as `ϕ` writes and keeps the element type of `q₀`, and that `SymmetricProjection(Gauss(1))` integrates it with two multipliers and `ϕ` at round-off at every step.** On the old default the length check fails (4 against 2) and the integration throws `SingularException`. A `@test` compares the integration with the ODE solution of `Gauss(8)`: the relative error is 5.7e-3, under the bound 2e-2.
-- **The test, docs and examples environments accept GeometricIntegrators 0.20** (`[compat] GeometricIntegrators` gains `0.20`), the first release whose `SymmetricProjection` and `MidpointProjection` default to `R∞ = 1` on a `DAEProblem`. On 0.19 they take `R∞ = −1` from the `Gauss(1)` tableau, and the projection of `LotkaVolterra2d.daeproblem` stays at its initial state, with a relative error of 0.69 against the ODE solution. The comparison above is therefore a `@test` and no longer a `@test_broken`, and KI-7 leaves `KNOWN_ISSUES.md`; relates to JuliaGNI/GeometricIntegrators.jl#293. The other bounds are unchanged: GeometricIntegrators 0.20 resolves with GeometricIntegratorsBase 0.7.4, GeometricBase 0.15.5 and RungeKutta 0.7.1.
+- **The test environment requires GeometricIntegrators 0.20** (`[compat] GeometricIntegrators = "0.20"` in `test/Project.toml`), the first release whose `SymmetricProjection` and `MidpointProjection` default to `R∞ = 1` on a `DAEProblem`. Earlier releases take `R∞ = −1` from the `Gauss(1)` tableau, and the projection of `LotkaVolterra2d.daeproblem` then stays at its initial state, with a relative error of 0.69 against the ODE solution; the comparison above fails on 0.18.6 and 0.19. The comparison is therefore a `@test`, and KI-7 leaves `KNOWN_ISSUES.md`; relates to JuliaGNI/GeometricIntegrators.jl#293. GeometricIntegrators 0.20 requires GeometricIntegratorsBase 0.7.2, so the test floor of GeometricIntegratorsBase rises from 0.6.9 to 0.7.2. The docs and examples environments accept GeometricIntegrators 0.20 beside their earlier bounds.
 
 ## [0.10.2] — 2026-11-20
 

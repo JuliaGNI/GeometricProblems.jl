@@ -19,9 +19,11 @@ Unicode = "4ec0a83e-493e-50e2-b9ac-8f72acf5a8f5"
 GeometricProblems = {path = ".."}
 
 # GeometricIntegrators is a test-only dependency, so its bound belongs here, where it is
-# resolved, and not in the root project. 0.18.1 and later pull in SimpleSolvers 0.11 or later and
-# GeometricIntegratorsBase 0.6 or later; 0.17 pins SimpleSolvers to 0.10 and everything below it
-# to 0.9. The bound is 0.18.6, the first release for GeometricBase 0.15.
+# resolved, and not in the root project. The bound is 0.20, the first release whose
+# `SymmetricProjection` and `MidpointProjection` take `R∞ = 1` on a `DAEProblem`; with the
+# `R∞ = -1` of the `Gauss(1)` tableau, which earlier releases take, the projection of
+# `LotkaVolterra2d.daeproblem` in `lotka_volterra_2d.jl` stays at its initial state. 0.20 requires
+# GeometricBase 0.15.5 and GeometricIntegratorsBase 0.7.2.
 #
 # ForwardDiff starts at 0.10.36 because Symbolics 7, which the EulerLagrange floor pulls in,
 # accepts no earlier 0.10.x.
@@ -29,8 +31,8 @@ GeometricProblems = {path = ".."}
 # GeometricIntegratorsBase is named explicitly, although nothing here loads it, because the bound
 # is what this suite actually depends on: `ImplicitMidpoint` is its method, not a Runge-Kutta one
 # (GeometricIntegrators 0.18 names its own `ImplicitMidpointRK`), and only 0.6.2 and later
-# implement it for the `PODEProblem`/`HODEProblem`s the tests below integrate. The bound is 0.6.9,
-# the first release for GeometricBase 0.15; it needs SimpleSolvers 0.14.1.
+# implement it for the `PODEProblem`/`HODEProblem`s the tests below integrate. The bound is 0.7.2,
+# the floor that GeometricIntegrators 0.20 requires.
 #
 # PoincareInvariants makes Pkg precompile the `LotkaVolterra2dPoincareInvariants` and
 # `MasslessChargedParticlePoincareInvariants` extensions during the test run, so that a syntax or
@@ -43,8 +45,8 @@ GeometricProblems = {path = ".."}
 Aqua = "0.8.18"
 CairoMakie = "0.15"
 ForwardDiff = "0.10.36, 1"
-GeometricIntegrators = "0.18.6, 0.19, 0.20"
-GeometricIntegratorsBase = "0.6.9, 0.7"
+GeometricIntegrators = "0.20"
+GeometricIntegratorsBase = "0.7.2"
 Logging = "1"
 SafeTestsets = "0.1"
 StaticArrays = "1.9.13"
