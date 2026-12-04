@@ -125,7 +125,8 @@ function lodeproblem(q₀ = q₀, p₀ = ϑ(t₀, q₀); timespan = DEFAULT_TIME
 end
 
 "Creates a DAE object for the Lotka-Volterra 2D model."
-function daeproblem(q₀ = vcat(q₀, v₀), λ₀ = zero(q₀); timespan = DEFAULT_TIMESPAN,
+function daeproblem(
+        q₀ = vcat(q₀, v₀), λ₀ = zeros(eltype(q₀), 2); timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
     DAEProblem(lotka_volterra_2d_v_dae, lotka_volterra_2d_u_dae,
         lotka_volterra_2d_ϕ_dae, timespan, timestep, q₀, λ₀;

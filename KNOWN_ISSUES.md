@@ -46,3 +46,22 @@ Defects found during review and recorded, not fixed.
   first section, before any symplectic Euler call. `examples/harmonic_oscillator.jl` passes
   `Ref(params)`.
 - **Fix:** pass `default_parameters()` as `harmonic_oscillator.jl` does, and run the script.
+
+## KI-7 · `LotkaVolterra2d.daeproblem` does not move under a projection with `R∞ = −1`
+
+- **Kind:** upstream (JuliaGNI/GeometricIntegrators.jl#293)
+- **Evidence:** the plain DAE has the state `(q, v)` with `v̇ = 0` in its vector field
+  `lotka_volterra_2d_v_dae`, so the multiplier `λ` carries the velocity. On
+  `daeproblem(timespan = (0.0, 1.0), timestep = 0.1)`, `SymmetricProjection(Gauss(1))` and
+  `MidpointProjection(Gauss(1))` return `[2.0, 1.0, 2.0, 1.0]` at every step, with `ϕ` at
+  round-off, while `odeproblem` with `Gauss(8)` ends at `[1.6268, 3.8765]`. The sign of `R∞`
+  alone decides it: Gauss(1) and Gauss(2) with `R∞ = +1` end at
+  `[1.6387, 3.8555, -3.0406, 2.4625]`, and both with `R∞ = −1` stay at the initial state. The
+  projection takes `R∞` from the tableau, as Chan, Chartier and Murua (2004,
+  doi:10.1007/s00211-003-0499-0) do for an inner step with stage multipliers, but its inner step
+  on a `DAEProblem` evaluates only `v`. With `R∞ = −1` and `u` independent of the state, the two
+  corrections then cancel on `v`. Found in JuliaGNI/GeometricProblems.jl#136.
+- **Fix:** in GeometricIntegrators, JuliaGNI/GeometricIntegrators.jl#294 for #293; the first
+  release with it is 0.20. Then, in this repository, add `"0.20"` to the GeometricIntegrators
+  entry of `test/Project.toml`, turn the `@test_broken` of `test/lotka_volterra_2d.jl` into
+  `@test`, and remove this entry.

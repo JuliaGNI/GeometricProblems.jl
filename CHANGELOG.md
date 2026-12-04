@@ -11,6 +11,16 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
+## [Unreleased]
+
+### Bug fixes
+
+- **LotkaVolterra2d's `daeproblem` defaults `λ₀` to the two components of its constraint**, `zeros(eltype(q₀), 2)`. The default was `zero(q₀)`, with the four components of the state `(q, v)`, while `lotka_volterra_2d_ϕ_dae` has two and `lotka_volterra_2d_u_dae` reads only `λ[1:2]`. A projection method then solved for two multipliers that no equation determines: `integrate(daeproblem(), SymmetricProjection(Gauss(1)))` threw `SingularException`. LotkaVolterra2dGauge, LotkaVolterra2dSingular and LotkaVolterra2dSymmetric include the same constructor and get the same fix. The other DAE constructors of the package already match their constraints.
+
+### Tests
+
+- **`test/lotka_volterra_2d.jl` checks that the default `λ₀` of `daeproblem` has as many components as `ϕ` writes and keeps the element type of `q₀`, and that `SymmetricProjection(Gauss(1))` integrates it with two multipliers and `ϕ` at round-off at every step.** On the old default the length check fails (4 against 2) and the integration throws `SingularException`. The integration does not move the state, because of JuliaGNI/GeometricIntegrators.jl#293 (KI-7); a `@test_broken` compares it with the ODE solution of `Gauss(8)`.
+
 ## [0.10.2] — 2026-11-20
 
 ### Changed
