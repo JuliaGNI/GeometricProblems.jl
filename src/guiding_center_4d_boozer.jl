@@ -58,7 +58,7 @@ const DEFAULT_TIMESPAN = (0.0, Δt * nt)
 const DEFAULT_TIMESTEP = Δt
 
 # A passing orbit: over t ∈ [0, 100] it makes about 2.2 poloidal and 5.7 toroidal turns, with
-# ψ ∈ [1.60, 2.02], so that ε √(2ψ) ≤ 0.2 and B > 0, and det Θ_y ∈ [1.10, 1.13].
+# ψ ∈ [1.60, 2.02], so that ε √(2ψ) ≤ 0.21 and B > 0, and det Θ_y ∈ [1.10, 1.13].
 const q₀ = [0.3, 0.2, 2.0, 0.5]
 
 function default_parameters(::Type{T} = Float64) where {T}

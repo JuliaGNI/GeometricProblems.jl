@@ -51,7 +51,7 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `t ∈ [0, 100]` with `Gauss(4)` at `h = 0.01`; the first Poincaré invariant against an independent
   quadrature, and against the second over the disc the loop bounds (Stokes' theorem); and that each
   problem form reproduces the ODE solution. `VPRKGauss(2)` converges at second order on both
-  problems, with error constants three orders of magnitude apart.
+  problems, with error constants more than three orders of magnitude apart.
 - `integration/lode_wiring.jl`, `integration/plots.jl` and `integration/poincare_invariants.jl`
   cover the new constructors, plot recipes and extension.
 - **`scripts/verify_guiding_center_4d_field.jl`** checks `∇ × A = B`, the closed form of `|B|`,

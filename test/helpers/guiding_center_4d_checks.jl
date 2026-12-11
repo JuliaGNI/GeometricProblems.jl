@@ -93,8 +93,8 @@ function check_problems(M)
 
     # VPRKGauss(2) converges at second order on both problems, in the solution and in the
     # constraint p = ϑ(q), which its momentum satisfies only up to the truncation error. The
-    # error constants differ by three orders of magnitude between the two problems (the
-    # Cartesian field is twenty times stronger), so the check is the rate, not a threshold.
+    # error constants differ by more than three orders of magnitude between the two problems
+    # (the Cartesian field is twenty times stronger), so the check is the rate, not a threshold.
     function vprk_errors(h)
         ref = integrate(M.odeproblem(; timespan = tspan, timestep = h), Gauss(8))
         sol = integrate(M.iodeproblem(; timespan = tspan, timestep = h), VPRKGauss(2))

@@ -12,9 +12,11 @@ import GeometricProblems.MasslessChargedParticleSingular as mcpsi
 
 # Loading PoincareInvariants activates the `LotkaVolterra2dPoincareInvariants` and
 # `MasslessChargedParticlePoincareInvariants` extensions, which give the six degenerate Lagrangian
-# problems their `poincare_invariant_1st`/`poincare_invariant_2nd` constructors.
+# problems their `poincare_invariant_1st`/`poincare_invariant_2nd` constructors. It also activates
+# `GuidingCenter4dPoincareInvariants`; this file checks only that Pkg attaches it, and
+# `guiding_center_4d.jl` and `guiding_center_4d_boozer.jl` test its constructors.
 #
-# The tests below cover the wiring, which is where these can plausibly break: that both extensions
+# The tests below cover the wiring, which is where these can plausibly break: that the extensions
 # precompile and that Pkg attaches them, that they reach every parent module, that each invariant
 # picks up its own module's one- or two-form, and that the whole advection path
 # (`PIEnsembleProblem` → `integrate` → `compute!`) runs and conserves what a variational integrator
