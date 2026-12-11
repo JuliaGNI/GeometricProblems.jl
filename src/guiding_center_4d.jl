@@ -102,8 +102,10 @@ function _field(q, params)
     # B = (N₁ / R², N₂ / R², k (1 - R₀ / R))
     N₁ = -c * x₂ - k * x₁ * x₃
     N₂ = c * x₁ - k * x₂ * x₃
-    ∂N₁ = (-k * x₃, -c, -k * x₁)
-    ∂N₂ = (c, -k * x₃, -k * x₂)
+    # promoted, as c does not depend on the state: a Dual state would otherwise mix Dual and
+    # Float64 entries, and ∂Nᵢ[j] with the loop index j would box them
+    ∂N₁ = promote(-k * x₃, -c, -k * x₁)
+    ∂N₂ = promote(c, -k * x₃, -k * x₂)
     B = (N₁ / R², N₂ / R², k * s / R)
     ∇B = (ntuple(j -> ∂N₁[j] / R² - 2N₁ * ∂R[j] / R^3, 3),
         ntuple(j -> ∂N₂[j] / R² - 2N₂ * ∂R[j] / R^3, 3),

@@ -91,6 +91,16 @@ function check_in_place(M, q)
     @test allocations(M.guiding_center_ψ, out, t, q, θ, v, θ, p) == 0
     @test allocations(M.guiding_center_ω, Ω, t, q, p) == 0
 
+    # The same with a Dual state, as the automatic Jacobians of the nonlinear solvers evaluate
+    # these functions.
+    qᵈ = [ForwardDiff.Dual{Nothing}(x, 1.0, 0.0) for x in q]
+    outᵈ = similar(qᵈ)
+    Ωᵈ = similar(qᵈ, 4, 4)
+    @test allocations(M.guiding_center_v, outᵈ, t, qᵈ, p) == 0
+    @test allocations(M.guiding_center_ϑ, outᵈ, t, qᵈ, qᵈ, p) == 0
+    @test allocations(M.guiding_center_f, outᵈ, t, qᵈ, qᵈ, p) == 0
+    @test allocations(M.guiding_center_ω, Ωᵈ, t, qᵈ, p) == 0
+
     # With mixed-precision parameters, the entries of each tuple share one type, as those of an
     # array do, so that no product rounds to the narrower type before it meets the wider one.
     pᵐ = merge(p, (μ = big(p.μ),))
