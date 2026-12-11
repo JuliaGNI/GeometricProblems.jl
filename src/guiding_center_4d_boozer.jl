@@ -88,9 +88,9 @@ poloidal_current(ψ, params) = params.g₀ + zero(ψ)
 "The field strength ``B(\\psi, \\theta)``."
 B_norm(q, params) = params.B₀ * (1 - params.ε * sqrt(2q[3]) * cos(q[1]))
 
-ϑ(t, q, params) = [q[3] + q[4] * toroidal_current(q[3], params),
+_ϑ(t, q, params) = (q[3] + q[4] * toroidal_current(q[3], params),
     -poloidal_flux(q[3], params) + q[4] * poloidal_current(q[3], params),
-    zero(q[3] * q[4]), zero(q[3] * q[4])]
+    zero(q[3] * q[4]), zero(q[3] * q[4]))
 
 # The block Θ_y = ∂ϑₓ/∂y, with x = (θ, ζ) and y = (ψ, ρ∥).
 function Θy(q, params)
@@ -102,37 +102,38 @@ end
 "The determinant ``\\det \\Theta_y``, with ``\\det \\Omega = (\\det \\Theta_y)^2``."
 det_Θy(q, params) = (Θ = Θy(q, params); Θ[1][1] * Θ[2][2] - Θ[1][2] * Θ[2][1])
 
-# The Jacobian `J[i, j] = ∂ϑᵢ/∂qⱼ` of the one-form: only the block ∂ϑₓ/∂y is nonzero.
-function dϑ(t, q, params)
-    Θ = Θy(q, params)
-    J = zeros(promote_type(map(typeof, (Θ[1]..., Θ[2]...))...), 4, 4)
-    J[1, 3], J[1, 4] = Θ[1]
-    J[2, 3], J[2, 4] = Θ[2]
-    J
+# The rows of the Jacobian `J[i][j] = ∂ϑᵢ/∂qⱼ` of the one-form: only the block ∂ϑₓ/∂y is
+# nonzero. Its four entries are promoted to one type, as an integer state with an integer I₁
+# makes the first of them an integer.
+function _dϑ(t, q, params)
+    (a, b), (c, d) = Θy(q, params)
+    a, b, c, d = promote(a, b, c, d)
+    z = zero(a)
+    ((z, z, a, b), (z, z, c, d), (z, z, z, z), (z, z, z, z))
 end
 
 hamiltonian(t, q, params) = (Bn = B_norm(q, params); q[4]^2 * Bn^2 / 2 + params.μ * Bn)
 
-function dH(t, q, params)
+function _dH(t, q, params)
     θ, ψ, ρ = q[1], q[3], q[4]
     Bn = B_norm(q, params)
     ∂H∂B = ρ^2 * Bn + params.μ
     ∂B∂θ = params.B₀ * params.ε * sqrt(2ψ) * sin(θ)
     ∂B∂ψ = -params.B₀ * params.ε * cos(θ) / sqrt(2ψ)
-    [∂H∂B * ∂B∂θ, zero(∂B∂θ), ∂H∂B * ∂B∂ψ, ρ * Bn^2]
+    (∂H∂B * ∂B∂θ, zero(∂B∂θ), ∂H∂B * ∂B∂ψ, ρ * Bn^2)
 end
 
-toroidal_momentum(t, q, params) = ϑ(t, q, params)[2]
+toroidal_momentum(t, q, params) = _ϑ(t, q, params)[2]
 
 # ẏ = -Θ_y⁻¹ ∇ₓH and ẋ = Θ_y⁻ᵀ ∇_yH.
-function velocity(t, q, params)
+function _velocity(t, q, params)
     (a, b), (c, d) = Θy(q, params)
     D = a * d - b * c
-    ∇H = dH(t, q, params)
-    [(d * ∇H[3] - c * ∇H[4]) / D,
+    ∇H = _dH(t, q, params)
+    ((d * ∇H[3] - c * ∇H[4]) / D,
         (-b * ∇H[3] + a * ∇H[4]) / D,
         -(d * ∇H[1] - b * ∇H[2]) / D,
-        -(-c * ∇H[1] + a * ∇H[2]) / D]
+        -(-c * ∇H[1] + a * ∇H[2]) / D)
 end
 
 include("guiding_center_4d_common.jl")

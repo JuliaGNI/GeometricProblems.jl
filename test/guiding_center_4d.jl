@@ -40,6 +40,7 @@ end
     for q in (gc.q₀, orbit[2:5:end]...)
         check_derivatives(gc, q)
     end
+    check_in_place(gc, gc.q₀)
 end
 
 # Not polarised: only ϑ₄ vanishes, and each of ϑ₁, ϑ₂, ϑ₃ has a nonzero Hessian, so no two

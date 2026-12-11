@@ -14,6 +14,7 @@ const orbit = [sol.q[n] for n in 0:100:ntime(sol)]
     for q in (gb.q₀, orbit[2:5:end]...)
         check_derivatives(gb, q)
     end
+    check_in_place(gb, gb.q₀)
     # ψ_p' = 1 / q_s, the defining relation of the poloidal flux
     for ψ in (0.5, 1.7, 2.3)
         @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, params), ψ) ≈

@@ -1,7 +1,25 @@
-# Included into GuidingCenter4d and GuidingCenter4dBoozer. The including module defines the one-form
-# `ϑ(t, q, params)`, its Jacobian `dϑ(t, q, params)` with `J[i, j] = ∂ϑᵢ/∂qⱼ`, the Hamiltonian
-# `hamiltonian(t, q, params)` and its gradient `dH(t, q, params)`, the toroidal momentum
-# `toroidal_momentum(t, q, params)`, and the solution `velocity(t, q, params)` of Ω q̇ = -∇H.
+# Included into GuidingCenter4d and GuidingCenter4dBoozer. The including module defines, as tuples,
+# the one-form `_ϑ(t, q, params)`, the rows of its Jacobian `_dϑ(t, q, params)` with
+# `J[i][j] = ∂ϑᵢ/∂qⱼ`, the gradient `_dH(t, q, params)` of the Hamiltonian, and the solution
+# `_velocity(t, q, params)` of Ω q̇ = -∇H; and the scalars `hamiltonian(t, q, params)` and
+# `toroidal_momentum(t, q, params)`. The in-place functions of the problems work on the tuples and
+# allocate nothing; `ϑ`, `dϑ`, `dH`, `velocity` and `ω` return arrays.
+
+ϑ(t, q, params) = [_ϑ(t, q, params)...]
+dH(t, q, params) = [_dH(t, q, params)...]
+velocity(t, q, params) = [_velocity(t, q, params)...]
+
+function dϑ(t, q, params)
+    J = _dϑ(t, q, params)
+    T = promote_type(map(row -> promote_type(map(typeof, row)...), J)...)
+    T[J[i][j] for i in 1:4, j in 1:4]
+end
+
+# The contractions (Jᵀv)ⱼ = Σᵢ Jᵢⱼ vᵢ and (J v)ᵢ = Σⱼ Jᵢⱼ vⱼ of the rows `J` of `_dϑ`.
+function _Jᵀv(J, v)
+    ntuple(j -> J[1][j] * v[1] + J[2][j] * v[2] + J[3][j] * v[3] + J[4][j] * v[4], 4)
+end
+_Jv(J, v) = map(row -> row[1] * v[1] + row[2] * v[2] + row[3] * v[3] + row[4] * v[4], J)
 
 function ϑ(t, q::AbstractVector, params::NamedTuple, k::Int)
     1 ≤ k ≤ 4 || throw(BoundsError(ϑ, k))
@@ -27,21 +45,26 @@ const INVARIANTS = (h = hamiltonian, pζ = toroidal_momentum)
 lagrangian(t, q, v, params) = sum(ϑ(t, q, params) .* v) - hamiltonian(t, q, params)
 
 function guiding_center_v(v, t, q, params)
-    v .= velocity(t, q, params)
+    v .= _velocity(t, q, params)
     nothing
 end
 
 guiding_center_v(v, t, q, p, params) = guiding_center_v(v, t, q, params)
 
 function guiding_center_ϑ(Θ, t, q, params)
-    Θ .= ϑ(t, q, params)
+    Θ .= _ϑ(t, q, params)
     nothing
 end
 
 guiding_center_ϑ(Θ, t, q, v, params) = guiding_center_ϑ(Θ, t, q, params)
 
 function guiding_center_ω(Ω, t, q, params)
-    Ω .= ω(t, q, params)
+    J = _dϑ(t, q, params)
+    for j in 1:4
+        for i in 1:4
+            Ω[i, j] = J[i][j] - J[j][i]
+        end
+    end
     nothing
 end
 
@@ -50,17 +73,17 @@ guiding_center_ω(Ω, t, q, v, params) = guiding_center_ω(Ω, t, q, params)
 
 # f = ∂L/∂q = ∇ϑᵀ v - ∇H, the columns of ∇ϑ contracted with v.
 function guiding_center_f(f, t, q, v, params)
-    f .= transpose(dϑ(t, q, params)) * v .- dH(t, q, params)
+    f .= _Jᵀv(_dϑ(t, q, params), v) .- _dH(t, q, params)
     nothing
 end
 
 function guiding_center_f̄(f, t, q, v, params)
-    f .= .-dH(t, q, params)
+    f .= .-_dH(t, q, params)
     nothing
 end
 
 function guiding_center_g(g, t, q, v, params)
-    g .= transpose(dϑ(t, q, params)) * v
+    g .= _Jᵀv(_dϑ(t, q, params), v)
     nothing
 end
 
@@ -71,7 +94,7 @@ guiding_center_g(g, t, q, v, p, λ, params) = guiding_center_g(g, t, q, λ, para
 # The secondary projection force of the LDAE. In contrast to g, which contracts the columns of
 # ∇ϑ, ḡ contracts its rows.
 function guiding_center_ḡ(g, t, q, λ, params)
-    g .= dϑ(t, q, params) * λ
+    g .= _Jv(_dϑ(t, q, params), λ)
     nothing
 end
 
@@ -97,7 +120,7 @@ guiding_center_ū(u, t, q, p, λ, params) = guiding_center_ū(u, t, q, λ, param
 guiding_center_ū(u, t, q, v, p, λ, params) = guiding_center_ū(u, t, q, λ, params)
 
 function guiding_center_ϕ(ϕ, t, q, p, params)
-    ϕ .= p .- ϑ(t, q, params)
+    ϕ .= p .- _ϑ(t, q, params)
     nothing
 end
 
@@ -106,7 +129,7 @@ guiding_center_ϕ(ϕ, t, q, v, p, params) = guiding_center_ϕ(ϕ, t, q, p, param
 
 # The secondary constraint ψ = ṗ - ∇ϑ q̇, obtained by differentiating ϕ = p - ϑ(q) in time.
 function guiding_center_ψ(ψ, t, q, p, q̇, ṗ, params)
-    ψ .= ṗ .- dϑ(t, q, params) * q̇
+    ψ .= ṗ .- _Jv(_dϑ(t, q, params), q̇)
     nothing
 end
 

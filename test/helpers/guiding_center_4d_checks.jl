@@ -58,6 +58,40 @@ function check_derivatives(M, q)
     @test ϕ ≈ λ atol = tol
 end
 
+function allocations(f::F, args...) where {F}
+    f(args...)
+    @allocated f(args...)
+end
+
+# The in-place functions of the problems allocate nothing, and the vector field and the symplectic
+# matrix agree exactly with the array-valued `velocity` and `ω`.
+function check_in_place(M, q)
+    t = 0.0
+    p = M.default_parameters()
+    v = M.velocity(t, q, p)
+    θ = M.ϑ(t, q, p)
+    λ = [0.5, 0.1, -0.4, 0.2]
+    out = zeros(4)
+    Ω = zeros(4, 4)
+
+    M.guiding_center_v(out, t, q, p)
+    @test out == v
+    M.guiding_center_ϑ(out, t, q, v, p)
+    @test out == θ
+    M.guiding_center_ω(Ω, t, q, p)
+    @test Ω == M.ω(t, q, p)
+
+    @test allocations(M.guiding_center_v, out, t, q, p) == 0
+    @test allocations(M.guiding_center_ϑ, out, t, q, v, p) == 0
+    @test allocations(M.guiding_center_f, out, t, q, v, p) == 0
+    @test allocations(M.guiding_center_f̄, out, t, q, v, p) == 0
+    @test allocations(M.guiding_center_g, out, t, q, v, p) == 0
+    @test allocations(M.guiding_center_ḡ, out, t, q, λ, p) == 0
+    @test allocations(M.guiding_center_ϕ, out, t, q, θ, p) == 0
+    @test allocations(M.guiding_center_ψ, out, t, q, θ, v, θ, p) == 0
+    @test allocations(M.guiding_center_ω, Ω, t, q, p) == 0
+end
+
 # Energy and toroidal momentum along the reference orbit. Both are exact invariants of the flow, so
 # what is left is the error of an eighth-order method at h = 0.01, far below the bound.
 function check_conservation(M, sol)

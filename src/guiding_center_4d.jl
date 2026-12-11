@@ -129,62 +129,60 @@ B_norm(q, params) = _field(q, params).Bn
 "The unit vector ``\\mathbf{b}(x) = \\mathbf{B}(x) / B(x)`` at the position `q[1:3]`."
 b(q, params) = B(q, params) ./ B_norm(q, params)
 
-function ϑ(t, q, params)
+function _ϑ(t, q, params)
     F = _field(q, params)
     u = q[4]
-    [F.A[1] + u * F.B[1] / F.Bn, F.A[2] + u * F.B[2] / F.Bn, F.A[3] + u * F.B[3] / F.Bn,
-        zero(u * F.Bn)]
+    (F.A[1] + u * F.B[1] / F.Bn, F.A[2] + u * F.B[2] / F.Bn, F.A[3] + u * F.B[3] / F.Bn,
+        zero(u * F.Bn))
 end
 
-# The Jacobian `J[i, j] = ∂ϑᵢ/∂qⱼ` of the one-form. With b = B / |B|,
+# The rows of the Jacobian `J[i][j] = ∂ϑᵢ/∂qⱼ` of the one-form. With b = B / |B|,
 # ∂bᵢ/∂xⱼ = ∂Bᵢ/∂xⱼ / |B| - Bᵢ ∂|B|/∂xⱼ / |B|², and ∂ϑᵢ/∂u = bᵢ.
-function dϑ(t, q, params)
+function _dϑ(t, q, params)
     F = _field(q, params)
     u = q[4]
-    T = typeof(u * F.Bn)
-    J = zeros(T, 4, 4)
-    for i in 1:3
-        for j in 1:3
-            J[i, j] = F.∇A[i][j] + u * (F.∇B[i][j] / F.Bn - F.B[i] * F.∇Bn[j] / F.Bn^2)
-        end
-        J[i, 4] = F.B[i] / F.Bn
-    end
-    J
+    row(i) = (
+        ntuple(j -> F.∇A[i][j] + u * (F.∇B[i][j] / F.Bn - F.B[i] * F.∇Bn[j] / F.Bn^2), 3)...,
+        F.B[i] / F.Bn)
+    z = zero(u * F.Bn)
+    (row(1), row(2), row(3), (z, z, z, z))
 end
 
 hamiltonian(t, q, params) = q[4]^2 / 2 + params.μ * _field(q, params).Bn
 
-function dH(t, q, params)
+function _dH(t, q, params)
     F = _field(q, params)
-    [params.μ * F.∇Bn[1], params.μ * F.∇Bn[2], params.μ * F.∇Bn[3], q[4]]
+    (params.μ * F.∇Bn[1], params.μ * F.∇Bn[2], params.μ * F.∇Bn[3], q[4])
 end
 
-toroidal_momentum(t, q, params) = (Θ = ϑ(t, q, params); q[1] * Θ[2] - q[2] * Θ[1])
+toroidal_momentum(t, q, params) = (Θ = _ϑ(t, q, params); q[1] * Θ[2] - q[2] * Θ[1])
 
 # B* = ∇ × (A + u b), read off the spatial block of Ω = J - Jᵀ: Ω₂₃ = -B*₁, Ω₁₃ = B*₂, Ω₁₂ = -B*₃.
-function B_star(t, q, params)
-    J = dϑ(t, q, params)
-    [J[3, 2] - J[2, 3], J[1, 3] - J[3, 1], J[2, 1] - J[1, 2]]
+function _B_star(t, q, params)
+    J = _dϑ(t, q, params)
+    (J[3][2] - J[2][3], J[1][3] - J[3][1], J[2][1] - J[1][2])
 end
+
+B_star(t, q, params) = [_B_star(t, q, params)...]
 
 "The parallel component ``B^*_\\parallel = \\mathbf{b} \\cdot \\mathbf{B}^*``, with ``\\det \\Omega = (B^*_\\parallel)^2``."
 B_star_parallel(t, q, params) = sum(b(q, params) .* B_star(t, q, params))
 
 # The guiding-centre velocity (ẋ, u̇) = ((u B* + μ b × ∇B) / B*∥, -μ B* ⋅ ∇B / B*∥).
-function velocity(t, q, params)
+function _velocity(t, q, params)
     F = _field(q, params)
     μ = params.μ
     u = q[4]
-    Bs = B_star(t, q, params)
+    Bs = _B_star(t, q, params)
     bv = F.B ./ F.Bn
     Bpar = sum(bv .* Bs)
     drift = (bv[2] * F.∇Bn[3] - bv[3] * F.∇Bn[2],
         bv[3] * F.∇Bn[1] - bv[1] * F.∇Bn[3],
         bv[1] * F.∇Bn[2] - bv[2] * F.∇Bn[1])
-    [(u * Bs[1] + μ * drift[1]) / Bpar,
+    ((u * Bs[1] + μ * drift[1]) / Bpar,
         (u * Bs[2] + μ * drift[2]) / Bpar,
         (u * Bs[3] + μ * drift[3]) / Bpar,
-        -μ * sum(Bs .* F.∇Bn) / Bpar]
+        -μ * sum(Bs .* F.∇Bn) / Bpar)
 end
 
 include("guiding_center_4d_common.jl")
