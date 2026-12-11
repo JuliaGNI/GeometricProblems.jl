@@ -34,9 +34,9 @@ GeometricProblems = {path = ".."}
 # implement it for the `PODEProblem`/`HODEProblem`s the tests below integrate. The bound is 0.7.2,
 # the floor that GeometricIntegrators 0.20 requires.
 #
-# PoincareInvariants makes Pkg precompile the `LotkaVolterra2dPoincareInvariants` and
-# `MasslessChargedParticlePoincareInvariants` extensions during the test run, so that a syntax or
-# resolution error in either fails CI, and it supplies the invariants the advection tests compute.
+# PoincareInvariants makes Pkg precompile the `LotkaVolterra2dPoincareInvariants`,
+# `MasslessChargedParticlePoincareInvariants` and `GuidingCenter4dPoincareInvariants` extensions
+# during the test run, so that a syntax or resolution error in any of them fails CI, and it supplies the invariants the advection tests compute.
 # See `integration/poincare_invariants.jl`.
 #
 # StaticArrays starts at 1.9.13 because every SimpleSolvers 0.14.x, which the GeometricIntegrators

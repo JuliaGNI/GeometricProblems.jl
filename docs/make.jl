@@ -18,6 +18,7 @@ makedocs(;
         "ABC Flow" => "abc_flow.md",
         "Coupled Harmonic Oscillator" => "coupled_harmonic_oscillator.md",
         "Double Pendulum" => "double_pendulum.md",
+        "Guiding-Centre Dynamics in 4d" => "guiding_center_4d.md",
         "Harmonic Oscillator" => "harmonic_oscillator.md",
         "Kubo Oscillator" => "kubo_oscillator.md",
         "Hénon-Heiles System" => "henon_heiles.md",

@@ -10,6 +10,8 @@ if "core" in GROUPS
     @safetestset "ABC Flow" include("abc_flow.jl")
     @safetestset "Coupled Harmonic Oscillator" include("coupled_harmonic_oscillator.jl")
     @safetestset "Double Pendulum" include("double_pendulum.jl")
+    @safetestset "Guiding Center 4d" include("guiding_center_4d.jl")
+    @safetestset "Guiding Center 4d (Boozer)" include("guiding_center_4d_boozer.jl")
     @safetestset "Harmonic Oscillator" include("harmonic_oscillator.jl")
     @safetestset "Kubo Oscillator" include("kubo_oscillator.jl")
     @safetestset "Nonlinear Oscillators" include("integration/nonlinear_oscillators.jl")

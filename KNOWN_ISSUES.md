@@ -46,3 +46,17 @@ Defects found during review and recorded, not fixed.
   first section, before any symplectic Euler call. `examples/harmonic_oscillator.jl` passes
   `Ref(params)`.
 - **Fix:** pass `default_parameters()` as `harmonic_oscillator.jl` does, and run the script.
+
+## KI-8 · The time-axis plots throw when `nplot` leaves a single sample
+
+- **Kind:** defect
+- **Evidence:** the plot extensions call `xlims!(ax, ts[begin], ts[end])` on the downsampled times,
+  and Makie rejects equal limits. With a stride beyond the last step, `plot_solution(sol, ode;
+  nplot = 100)` on a 5-step solution stops with `Can't set x limits to the same value 0.0.` for
+  `MasslessChargedParticle`, `LotkaVolterra2d` and `PointVortices`.
+  `ext/DiagnosticsPlots.jl`, `ext/LotkaVolterra3dPlots.jl`, `ext/LotkaVolterra4dPlots.jl`,
+  `ext/HarmonicOscillatorPlots.jl:204` and `ext/PendulumPlots.jl:180` have the same call and are
+  not probed. `ext/GuidingCenter4dPlots.jl` skips the call for a single sample
+  (`_time_limits!`).
+- **Fix:** skip the call when `ts[begin] == ts[end]`, as `_time_limits!` does, with a test per
+  extension.

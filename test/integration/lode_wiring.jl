@@ -2,6 +2,8 @@ using GeometricEquations
 using GeometricEquations: functions, parameters
 using Test
 
+import GeometricProblems.GuidingCenter4d as gc4
+import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.HarmonicOscillator as ho
 import GeometricProblems.LinearWave as lw
 import GeometricProblems.LotkaVolterra2d as lv2
@@ -60,6 +62,14 @@ const toda_q = toda.compute_initial_q(toda.μ, TODA_N)
 const toda_v = zero(toda_q) .+ 0.1
 
 const LODE_PROBLEMS = (
+    ("GuidingCenter4d.lodeproblem", gc4.lodeproblem(),
+        4, false, (gc4.q₀, [0.1, -0.2, 0.05, 0.3])),
+    ("GuidingCenter4d.ldaeproblem", gc4.ldaeproblem(),
+        4, false, (gc4.q₀, [0.1, -0.2, 0.05, 0.3])),
+    ("GuidingCenter4dBoozer.lodeproblem", gc4b.lodeproblem(),
+        4, false, (gc4b.q₀, [0.1, -0.2, 0.05, 0.3])),
+    ("GuidingCenter4dBoozer.ldaeproblem", gc4b.ldaeproblem(),
+        4, false, (gc4b.q₀, [0.1, -0.2, 0.05, 0.3])),
     ("HarmonicOscillator.lodeproblem", ho.lodeproblem(), 1, true, ([0.7], [0.3])),
     ("HarmonicOscillator.ldaeproblem", ho.ldaeproblem(), 1, true, ([0.7], [0.3])),
     ("HarmonicOscillator.degenerate_lodeproblem",

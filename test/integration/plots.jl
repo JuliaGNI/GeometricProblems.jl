@@ -12,6 +12,8 @@ import GeometricProblems.LorenzAttractor as lorenz
 import GeometricProblems.LotkaVolterra2d as lv2
 import GeometricProblems.LotkaVolterra3d as lv3
 import GeometricProblems.LotkaVolterra4d as lv4
+import GeometricProblems.GuidingCenter4d as gc4
+import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.MasslessChargedParticle as mcp
 import GeometricProblems.PointVortices as pv
 import GeometricProblems.PointVorticesLinear as pvl
@@ -74,6 +76,47 @@ import GeometricProblems.PointVorticesLinear as pvl
         @test mcp.plot_phase_portrait(sol) isa Figure
         @test mcp.plot_solution(sol, ode) isa Figure
         @test mcp.plot_traces(sol, ode) isa Figure
+    end
+
+    # The poloidal projection, computed here and not taken from the extension: (R, x₃) in
+    # Cartesian coordinates, (√(2ψ) cos θ, √(2ψ) sin θ) in Boozer coordinates.
+    poloidal(M, q) = M === gc4 ? (hypot(q[1], q[2]), q[3]) :
+                     (sqrt(2q[3]) * cos(q[1]), sqrt(2q[3]) * sin(q[1]))
+    line_points(ax) = only(ax.scene.plots)[1][]
+    axes_of(fig) = filter(c -> c isa Axis, fig.content)
+
+    @testset "Guiding centre 4d ($(nameof(M)))" for M in (gc4, gc4b)
+        ode = M.odeproblem()
+        sol = integrate(ode, Gauss(2))
+        idx = 0:10:500
+
+        @test M.plot_phase_portrait(sol) isa Figure
+        @test M.plot_solution(sol, ode) isa Figure
+
+        # `nplot` and `nt` select the samples 0:10:500 of every line.
+        fig = M.plot_phase_portrait(sol; nplot = 10, nt = 500, latex = false)
+        pts = line_points(only(axes_of(fig)))
+        @test length(pts) == length(idx)
+        for (pt, k) in zip(pts, idx)
+            @test collect(pt) ≈ collect(poloidal(M, sol.q[k])) rtol = 8eps()
+        end
+
+        fig = M.plot_traces(sol, ode; nplot = 10, nt = 500, latex = false)
+        axs = axes_of(fig)
+        @test length(axs) == 6
+        for (i, ax) in enumerate(axs[1:4])
+            pts = line_points(ax)
+            @test first.(pts) == [sol.t[k] for k in idx]
+            @test last.(pts) == [sol.q[k][i] for k in idx]
+        end
+        @test all(length(line_points(ax)) == length(idx) for ax in axs[5:6])
+
+        # A stride beyond the last step leaves the single sample t = 0, which Makie cannot fit
+        # its time axis to.
+        for plot in (M.plot_solution, M.plot_traces)
+            fig = plot(sol, ode; nplot = ntime(sol) + 1)
+            @test all(length(line_points(ax)) == 1 for ax in axes_of(fig))
+        end
     end
 
     @testset "Point vortices" begin
