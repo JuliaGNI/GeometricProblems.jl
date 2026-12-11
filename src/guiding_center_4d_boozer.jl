@@ -74,13 +74,13 @@ const loop_axes = (1, 3)
 const loop_radii = (0.1, 0.05)
 
 safety_factor(ψ, params) = params.qₛ₀ + params.qₛ₁ * ψ
-# ψ_p = ∫ dψ / q_s = ln(1 + x) / qₛ₁ with x = qₛ₁ψ / qₛ₀. Below |x| = 1e-5 the series
-# (ψ / qₛ₀)(1 - x/2 + x²/3), whose remainder x³/4 is below the rounding error, replaces the
-# division by qₛ₁. It covers a constant safety factor, qₛ₁ = 0, and a subnormal qₛ₁, where x
-# underflows.
+# ψ_p = ∫ dψ / q_s = ln(1 + x) / qₛ₁ with x = qₛ₁ψ / qₛ₀. Where |x|³ is below the machine epsilon
+# of the working precision, the series (ψ / qₛ₀)(1 - x/2 + x²/3), whose relative remainder is
+# x³/4, replaces the division by qₛ₁. It covers a constant safety factor, qₛ₁ = 0, and a subnormal
+# qₛ₁, where x underflows.
 function poloidal_flux(ψ, params)
     x = params.qₛ₁ * ψ / params.qₛ₀
-    abs(x) < 1e-5 ? ψ / params.qₛ₀ * (1 - x / 2 + x^2 / 3) : log1p(x) / params.qₛ₁
+    abs(x)^3 < eps(one(x)) ? ψ / params.qₛ₀ * (1 - x / 2 + x^2 / 3) : log1p(x) / params.qₛ₁
 end
 toroidal_current(ψ, params) = params.I₁ * ψ
 poloidal_current(ψ, params) = params.g₀ + zero(ψ)

@@ -21,10 +21,11 @@ const orbit = [sol.q[n] for n in 0:100:ntime(sol)]
               1 / gb.safety_factor(ψ, params) rtol = 8eps()
     end
     # The flux against a BigFloat evaluation of ln(1 + qₛ₁ψ/qₛ₀)/qₛ₁: the log1p branch, both
-    # sides of its series threshold |x| = 1e-5 (qₛ₁ = 3e-5 at ψ = 0.5), a shear so small that
-    # 1 + qₛ₁ψ/qₛ₀ rounds to 1, and a subnormal one, where qₛ₁ψ/qₛ₀ underflows; then against the
-    # limit ψ/qₛ₀ at qₛ₁ = 0.
-    for qₛ₁ in (0.5, 3e-5 * (1 - 1e-3), 3e-5 * (1 + 1e-3), 1e-9, 1e-17, nextfloat(0.0))
+    # sides of its series threshold |x|³ = eps (qₛ₁ = 3∛eps at ψ = 0.5 and qₛ₀ = 1.5), a shear so
+    # small that 1 + qₛ₁ψ/qₛ₀ rounds to 1, and a subnormal one, where qₛ₁ψ/qₛ₀ underflows; then
+    # against the limit ψ/qₛ₀ at qₛ₁ = 0.
+    q_series = 3cbrt(eps())
+    for qₛ₁ in (0.5, q_series * (1 - 1e-3), q_series * (1 + 1e-3), 1e-9, 1e-17, nextfloat(0.0))
         p = merge(params, (qₛ₁ = qₛ₁,))
         for ψ in (0.5, 2.3)
             x = big(qₛ₁) * big(ψ) / big(p.qₛ₀)
@@ -32,6 +33,21 @@ const orbit = [sol.q[n] for n in 0:100:ntime(sol)]
             @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, p), ψ) ≈
                   1 / gb.safety_factor(ψ, p) rtol = 8eps()
         end
+    end
+    # The threshold follows the working precision: with BigFloat parameters, the flux and its
+    # derivative hold to the BigFloat epsilon on both sides of the BigFloat threshold, against a
+    # reference at twice the precision.
+    pᵇ = gb.default_parameters(BigFloat)
+    q_series_big = 3cbrt(eps(BigFloat))
+    for qₛ₁ in (big"1e-6", q_series_big * (1 - big"1e-3"), q_series_big * (1 + big"1e-3"), big"1e-100")
+        p = merge(pᵇ, (qₛ₁ = qₛ₁,))
+        ψ = big"0.5"
+        ref = setprecision(2precision(BigFloat)) do
+            log1p(big(qₛ₁) * big(ψ) / big(p.qₛ₀)) / big(qₛ₁)
+        end
+        @test gb.poloidal_flux(ψ, p) ≈ ref rtol = 8eps(BigFloat)
+        @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, p), ψ) ≈
+              1 / gb.safety_factor(ψ, p) rtol = 8eps(BigFloat)
     end
     p₀ = merge(params, (qₛ₁ = 0.0,))
     for ψ in (0.5, 2.3)
