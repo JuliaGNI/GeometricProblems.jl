@@ -34,7 +34,9 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 - Both modules provide `odeproblem`, `iodeproblem`, `lodeproblem`, `idaeproblem`,
   `idaeproblem_spark` and `ldaeproblem`, the invariants `(h = hamiltonian, pζ = toroidal_momentum)`,
   `compute_energy_error`, `compute_toroidal_momentum_error` and `compute_momentum_error`, and
-  `f_loop`/`f_surface` on a plane where `ω` does not vanish: `(x₁, u)` and `(θ, ψ)`.
+  `f_loop`/`f_surface` on a plane where `ω` does not vanish: `(x₁, u)` and `(θ, ψ)`. Their
+  in-place functions allocate nothing; the exported `ϑ`, `dϑ`, `dH`, `velocity`, `ω` and `B_star`
+  return arrays.
 - **Two extensions, `GuidingCenter4dPlots` (Makie) and `GuidingCenter4dPoincareInvariants`
   (PoincareInvariants)**, give both modules `plot_solution`, `plot_phase_portrait` and
   `plot_traces` (the poloidal projection, the four state components, and the relative errors of
@@ -51,7 +53,9 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `t ∈ [0, 100]` with `Gauss(4)` at `h = 0.01`; the first Poincaré invariant against an independent
   quadrature, and against the second over the disc the loop bounds (Stokes' theorem); and that each
   problem form reproduces the ODE solution. `VPRKGauss(2)` converges at second order on both
-  problems, with error constants more than three orders of magnitude apart.
+  problems, with error constants more than three orders of magnitude apart. Every in-place
+  function of both problems allocates 0 bytes, and the in-place vector field and symplectic matrix
+  equal the array-valued `velocity` and `ω`.
 - `integration/lode_wiring.jl`, `integration/plots.jl` and `integration/poincare_invariants.jl`
   cover the new constructors, plot recipes and extension.
 - **`scripts/verify_guiding_center_4d_field.jl`** checks `∇ × A = B`, the closed form of `|B|`,
