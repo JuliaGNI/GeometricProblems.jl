@@ -2,8 +2,10 @@
 # the one-form `_ϑ(t, q, params)`, the rows of its Jacobian `_dϑ(t, q, params)` with
 # `J[i][j] = ∂ϑᵢ/∂qⱼ`, the gradient `_dH(t, q, params)` of the Hamiltonian, and the solution
 # `_velocity(t, q, params)` of Ω q̇ = -∇H; and the scalars `hamiltonian(t, q, params)` and
-# `toroidal_momentum(t, q, params)`. The in-place functions of the problems work on the tuples and
-# allocate nothing; `ϑ`, `dϑ`, `dH`, `velocity` and `ω` return arrays.
+# `toroidal_momentum(t, q, params)`. The entries of each tuple are promoted to one type, as those
+# of an array are, so that mixed-precision parameters give the same values as the arrays. The
+# in-place functions of the problems work on the tuples and allocate nothing; `ϑ`, `dϑ`, `dH`,
+# `velocity` and `ω` return arrays.
 
 ϑ(t, q, params) = [_ϑ(t, q, params)...]
 dH(t, q, params) = [_dH(t, q, params)...]
@@ -11,8 +13,7 @@ velocity(t, q, params) = [_velocity(t, q, params)...]
 
 function dϑ(t, q, params)
     J = _dϑ(t, q, params)
-    T = promote_type(map(row -> promote_type(map(typeof, row)...), J)...)
-    T[J[i][j] for i in 1:4, j in 1:4]
+    [J[i][j] for i in 1:4, j in 1:4]
 end
 
 # The contractions (Jᵀv)ⱼ = Σᵢ Jᵢⱼ vᵢ and (J v)ᵢ = Σⱼ Jᵢⱼ vⱼ of the rows `J` of `_dϑ`.

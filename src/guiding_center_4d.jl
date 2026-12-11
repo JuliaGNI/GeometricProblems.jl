@@ -132,8 +132,8 @@ b(q, params) = B(q, params) ./ B_norm(q, params)
 function _ϑ(t, q, params)
     F = _field(q, params)
     u = q[4]
-    (F.A[1] + u * F.B[1] / F.Bn, F.A[2] + u * F.B[2] / F.Bn, F.A[3] + u * F.B[3] / F.Bn,
-        zero(u * F.Bn))
+    promote(F.A[1] + u * F.B[1] / F.Bn, F.A[2] + u * F.B[2] / F.Bn,
+        F.A[3] + u * F.B[3] / F.Bn, zero(u * F.Bn))
 end
 
 # The rows of the Jacobian `J[i][j] = ∂ϑᵢ/∂qⱼ` of the one-form. With b = B / |B|,
@@ -144,15 +144,16 @@ function _dϑ(t, q, params)
     row(i) = (
         ntuple(j -> F.∇A[i][j] + u * (F.∇B[i][j] / F.Bn - F.B[i] * F.∇Bn[j] / F.Bn^2), 3)...,
         F.B[i] / F.Bn)
-    z = zero(u * F.Bn)
-    (row(1), row(2), row(3), (z, z, z, z))
+    J = promote(row(1)..., row(2)..., row(3)..., zero(u * F.Bn))
+    z = J[13]
+    (ntuple(j -> J[j], 4), ntuple(j -> J[4 + j], 4), ntuple(j -> J[8 + j], 4), (z, z, z, z))
 end
 
 hamiltonian(t, q, params) = q[4]^2 / 2 + params.μ * _field(q, params).Bn
 
 function _dH(t, q, params)
     F = _field(q, params)
-    (params.μ * F.∇Bn[1], params.μ * F.∇Bn[2], params.μ * F.∇Bn[3], q[4])
+    promote(params.μ * F.∇Bn[1], params.μ * F.∇Bn[2], params.μ * F.∇Bn[3], q[4])
 end
 
 toroidal_momentum(t, q, params) = (Θ = _ϑ(t, q, params); q[1] * Θ[2] - q[2] * Θ[1])
@@ -179,7 +180,7 @@ function _velocity(t, q, params)
     drift = (bv[2] * F.∇Bn[3] - bv[3] * F.∇Bn[2],
         bv[3] * F.∇Bn[1] - bv[1] * F.∇Bn[3],
         bv[1] * F.∇Bn[2] - bv[2] * F.∇Bn[1])
-    ((u * Bs[1] + μ * drift[1]) / Bpar,
+    promote((u * Bs[1] + μ * drift[1]) / Bpar,
         (u * Bs[2] + μ * drift[2]) / Bpar,
         (u * Bs[3] + μ * drift[3]) / Bpar,
         -μ * sum(Bs .* F.∇Bn) / Bpar)

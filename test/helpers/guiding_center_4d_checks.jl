@@ -90,6 +90,15 @@ function check_in_place(M, q)
     @test allocations(M.guiding_center_ϕ, out, t, q, θ, p) == 0
     @test allocations(M.guiding_center_ψ, out, t, q, θ, v, θ, p) == 0
     @test allocations(M.guiding_center_ω, Ω, t, q, p) == 0
+
+    # With mixed-precision parameters, the entries of each tuple share one type, as those of an
+    # array do, so that no product rounds to the narrower type before it meets the wider one.
+    pᵐ = merge(p, (μ = big(p.μ),))
+    homogeneous(x) = all(e -> typeof(e) == typeof(first(x)), x)
+    @test homogeneous(M._ϑ(t, q, pᵐ))
+    @test homogeneous(M._dH(t, q, pᵐ))
+    @test homogeneous(M._velocity(t, q, pᵐ))
+    @test homogeneous(Tuple(Iterators.flatten(M._dϑ(t, q, pᵐ))))
 end
 
 # Energy and toroidal momentum along the reference orbit. Both are exact invariants of the flow, so

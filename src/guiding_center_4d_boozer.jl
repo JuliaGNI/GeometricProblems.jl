@@ -88,7 +88,7 @@ poloidal_current(ψ, params) = params.g₀ + zero(ψ)
 "The field strength ``B(\\psi, \\theta)``."
 B_norm(q, params) = params.B₀ * (1 - params.ε * sqrt(2q[3]) * cos(q[1]))
 
-_ϑ(t, q, params) = (q[3] + q[4] * toroidal_current(q[3], params),
+_ϑ(t, q, params) = promote(q[3] + q[4] * toroidal_current(q[3], params),
     -poloidal_flux(q[3], params) + q[4] * poloidal_current(q[3], params),
     zero(q[3] * q[4]), zero(q[3] * q[4]))
 
@@ -120,7 +120,7 @@ function _dH(t, q, params)
     ∂H∂B = ρ^2 * Bn + params.μ
     ∂B∂θ = params.B₀ * params.ε * sqrt(2ψ) * sin(θ)
     ∂B∂ψ = -params.B₀ * params.ε * cos(θ) / sqrt(2ψ)
-    (∂H∂B * ∂B∂θ, zero(∂B∂θ), ∂H∂B * ∂B∂ψ, ρ * Bn^2)
+    promote(∂H∂B * ∂B∂θ, zero(∂B∂θ), ∂H∂B * ∂B∂ψ, ρ * Bn^2)
 end
 
 toroidal_momentum(t, q, params) = _ϑ(t, q, params)[2]
@@ -130,7 +130,7 @@ function _velocity(t, q, params)
     (a, b), (c, d) = Θy(q, params)
     D = a * d - b * c
     ∇H = _dH(t, q, params)
-    ((d * ∇H[3] - c * ∇H[4]) / D,
+    promote((d * ∇H[3] - c * ∇H[4]) / D,
         (-b * ∇H[3] + a * ∇H[4]) / D,
         -(d * ∇H[1] - b * ∇H[2]) / D,
         -(-c * ∇H[1] + a * ∇H[2]) / D)
