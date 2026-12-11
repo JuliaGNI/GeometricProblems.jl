@@ -19,13 +19,15 @@ const orbit = [sol.q[n] for n in 0:100:ntime(sol)]
         @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, params), ψ) ≈
               1 / gb.safety_factor(ψ, params) rtol = 8eps()
     end
-    # The flux against a BigFloat evaluation of ln(1 + qₛ₁ψ/qₛ₀)/qₛ₁, down to a shear so small
-    # that 1 + qₛ₁ψ/qₛ₀ rounds to 1 in Float64, and against the limit ψ/qₛ₀ at qₛ₁ = 0.
-    for qₛ₁ in (0.5, 1e-9, 1e-17)
+    # The flux against a BigFloat evaluation of ln(1 + qₛ₁ψ/qₛ₀)/qₛ₁: the log1p branch, both
+    # sides of its series threshold |x| = 1e-5 (qₛ₁ = 3e-5 at ψ = 0.5), a shear so small that
+    # 1 + qₛ₁ψ/qₛ₀ rounds to 1, and a subnormal one, where qₛ₁ψ/qₛ₀ underflows; then against the
+    # limit ψ/qₛ₀ at qₛ₁ = 0.
+    for qₛ₁ in (0.5, 3e-5 * (1 - 1e-3), 3e-5 * (1 + 1e-3), 1e-9, 1e-17, nextfloat(0.0))
         p = merge(params, (qₛ₁ = qₛ₁,))
         for ψ in (0.5, 2.3)
             x = big(qₛ₁) * big(ψ) / big(p.qₛ₀)
-            @test gb.poloidal_flux(ψ, p) ≈ log(1 + x) / big(qₛ₁) rtol = 8eps()
+            @test gb.poloidal_flux(ψ, p) ≈ log1p(x) / big(qₛ₁) rtol = 8eps()
             @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, p), ψ) ≈
                   1 / gb.safety_factor(ψ, p) rtol = 8eps()
         end
@@ -65,6 +67,13 @@ end
           (1 + q[4] * params.I₁) * params.g₀ +
           params.I₁ * q[3] / gb.safety_factor(q[3], params) rtol = 8eps()
     @test gb.det_Θy(q, merge(params, (I₁ = 0.0,))) ≈ params.g₀ rtol = 8eps()
+
+    # An integer state and an integer current make Θ_y[1][1] = 1 + ρ∥ I₁ an integer while
+    # -1/q_s is not: the Jacobian takes the promoted type of all four entries.
+    pᵢ = merge(params, (I₁ = 1,))
+    qᵢ = [0, 0, 2, 1]
+    @test gb.dϑ(0.0, qᵢ, pᵢ) ≈ ForwardDiff.jacobian(y -> gb.ϑ(0.0, y, pᵢ), float(qᵢ)) rtol = 8eps()
+    @test gb.ω(0.0, qᵢ, pᵢ) == gb.ω(0.0, float(qᵢ), pᵢ)
 end
 
 @testset "$(rpad("Guiding centre 4d (Boozer): invariants",80))" begin
