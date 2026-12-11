@@ -19,6 +19,23 @@ const orbit = [sol.q[n] for n in 0:100:ntime(sol)]
         @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, params), ψ) ≈
               1 / gb.safety_factor(ψ, params) rtol = 8eps()
     end
+    # The flux against a BigFloat evaluation of ln(1 + qₛ₁ψ/qₛ₀)/qₛ₁, down to a shear so small
+    # that 1 + qₛ₁ψ/qₛ₀ rounds to 1 in Float64, and against the limit ψ/qₛ₀ at qₛ₁ = 0.
+    for qₛ₁ in (0.5, 1e-9, 1e-17)
+        p = merge(params, (qₛ₁ = qₛ₁,))
+        for ψ in (0.5, 2.3)
+            x = big(qₛ₁) * big(ψ) / big(p.qₛ₀)
+            @test gb.poloidal_flux(ψ, p) ≈ log(1 + x) / big(qₛ₁) rtol = 8eps()
+            @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, p), ψ) ≈
+                  1 / gb.safety_factor(ψ, p) rtol = 8eps()
+        end
+    end
+    p₀ = merge(params, (qₛ₁ = 0.0,))
+    for ψ in (0.5, 2.3)
+        @test gb.poloidal_flux(ψ, p₀) ≈ ψ / p₀.qₛ₀ rtol = 8eps()
+        @test ForwardDiff.derivative(y -> gb.poloidal_flux(y, p₀), ψ) ≈
+              1 / gb.safety_factor(ψ, p₀) rtol = 8eps()
+    end
 end
 
 # Polarised: ϑ₃ = ϑ₄ = 0 and ϑ₁, ϑ₂ depend on y = (ψ, ρ∥) only, so Ω has the block form

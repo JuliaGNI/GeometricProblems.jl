@@ -20,7 +20,7 @@ save("guiding_center_4d.svg", fig)
 nothing
 ```
 
-![](guiding_center_4d.svg)
+![Poloidal projection (R, x₃) of the trapped guiding-centre orbit in Cartesian coordinates](guiding_center_4d.svg)
 
 ```@autodocs
 Modules = [GeometricProblems.GuidingCenter4d]
@@ -48,7 +48,7 @@ save("guiding_center_4d_boozer.svg", fig)
 nothing
 ```
 
-![](guiding_center_4d_boozer.svg)
+![Pseudo-Cartesian poloidal projection (√(2ψ) cos θ, √(2ψ) sin θ) of the passing guiding-centre orbit in Boozer coordinates](guiding_center_4d_boozer.svg)
 
 ```@autodocs
 Modules = [GeometricProblems.GuidingCenter4dBoozer]

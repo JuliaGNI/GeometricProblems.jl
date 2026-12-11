@@ -74,7 +74,12 @@ const loop_axes = (1, 3)
 const loop_radii = (0.1, 0.05)
 
 safety_factor(ψ, params) = params.qₛ₀ + params.qₛ₁ * ψ
-poloidal_flux(ψ, params) = log(1 + params.qₛ₁ * ψ / params.qₛ₀) / params.qₛ₁
+# ψ_p = ∫ dψ / q_s. `log1p` keeps the flux accurate for a small shear qₛ₁, and the limit
+# ψ / qₛ₀ covers a constant safety factor, qₛ₁ = 0.
+function poloidal_flux(ψ, params)
+    iszero(params.qₛ₁) ? ψ / params.qₛ₀ :
+    log1p(params.qₛ₁ * ψ / params.qₛ₀) / params.qₛ₁
+end
 toroidal_current(ψ, params) = params.I₁ * ψ
 poloidal_current(ψ, params) = params.g₀ + zero(ψ)
 

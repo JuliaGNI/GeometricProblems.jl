@@ -48,10 +48,14 @@ function _poloidal_axis!(M, pos, sol, idx, latex)
     ax
 end
 
+# Fit the time axis to the samples. A single sample (`nplot` beyond the last step) keeps
+# Makie's automatic limits, because Makie rejects equal limits.
+_time_limits!(ax, ts) = ts[begin] < ts[end] && xlims!(ax, ts[begin], ts[end])
+
 function _error_axis!(pos, ts, errors, idx, label, latex)
     ax = Axis(pos; xlabel = latex ? L"t" : "t", ylabel = label)
     lines!(ax, ts, [errors[k] for k in idx])
-    xlims!(ax, ts[begin], ts[end])
+    _time_limits!(ax, ts)
     ax
 end
 
@@ -86,7 +90,7 @@ function _plot_traces(M, sol, equ; nplot = 1, nt = :auto, latex = true)
     for (i, label) in enumerate(_trace_labels(M, latex))
         ax = Axis(fig[i, 1]; ylabel = label, xticklabelsvisible = false)
         lines!(ax, ts, [sol.q[k][i] for k in idx])
-        xlims!(ax, ts[begin], ts[end])
+        _time_limits!(ax, ts)
     end
     _error_axis!(fig[5, 1], ts, ΔH, idx, latex ? L"\Delta H / H" : "ΔH / H", latex)
     _error_axis!(
