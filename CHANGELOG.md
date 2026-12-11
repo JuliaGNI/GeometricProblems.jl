@@ -54,8 +54,9 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   quadrature, and against the second over the disc the loop bounds (Stokes' theorem); and that each
   problem form reproduces the ODE solution. `VPRKGauss(2)` converges at second order on both
   problems, with error constants more than three orders of magnitude apart. Every in-place
-  function of both problems allocates 0 bytes, and the in-place vector field and symplectic matrix
-  equal the array-valued `velocity` and `ω`.
+  function of both problems allocates 0 bytes, with a `Float64` and with a ForwardDiff `Dual`
+  state, and the in-place vector field and symplectic matrix equal the array-valued `velocity` and
+  `ω`.
 - `integration/lode_wiring.jl`, `integration/plots.jl` and `integration/poincare_invariants.jl`
   cover the new constructors, plot recipes and extension.
 - **`scripts/verify_guiding_center_4d_field.jl`** checks `∇ × A = B`, the closed form of `|B|`,
