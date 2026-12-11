@@ -65,6 +65,8 @@ end
               nothing
         @test Base.get_extension(GeometricProblems, :MasslessChargedParticlePoincareInvariants) !==
               nothing
+        @test Base.get_extension(GeometricProblems, :GuidingCenter4dPoincareInvariants) !==
+              nothing
     end
 
     @testset "constructors are attached to all six modules" begin

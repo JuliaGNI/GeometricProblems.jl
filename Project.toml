@@ -46,6 +46,8 @@ PoincareInvariants = "26663084-47d3-540f-bd97-40ca743aafa4"
 
 [extensions]
 DiagnosticsPlots = "Makie"
+GuidingCenter4dPlots = "Makie"
+GuidingCenter4dPoincareInvariants = "PoincareInvariants"
 HarmonicOscillatorPlots = "Makie"
 LorenzAttractorPlots = "Makie"
 LotkaVolterra2dPlots = "Makie"

@@ -11,6 +11,54 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
+## [Unreleased] — targeting 0.10.4
+
+### Added
+
+- **`GuidingCenter4d`: guiding-centre dynamics in an axisymmetric tokamak, in Cartesian
+  coordinates**, a degenerate Lagrangian in four dimensions whose one-form is *not* polarised. The
+  state is `q = (x₁, x₂, x₃, u)`, the one-form `ϑ = (A + u b, 0)` and the Hamiltonian
+  `H = u²/2 + μ|B|`, with the analytic field `B = B₀R₀/R² (-x₂, x₁, 0) + B₀/(qₛR²) (-x₁x₃, -x₂x₃, R(R - R₀))`
+  and the vector potential `A = B₀r²/(2qₛR²) (-x₂, x₁, 0) - B₀R₀ ln(R/R₀) e₃`. Only `ϑ₄` vanishes,
+  every `bᵢ` and `B*ᵢ` is nonzero, and `det Ω = (B*∥)²`. The energy and the canonical toroidal
+  momentum `P_ζ = x₁ϑ₂ - x₂ϑ₁` are exact invariants. The defaults, `B₀ = 20`, `R₀ = 1`, `qₛ = 2`,
+  `μ = 0.05` and `q₀ = (1.1, 0.47, 0.15, 0.3)`, give a trapped orbit with four bounce periods in
+  `t ∈ [0, 100]`, `R ≥ 1.14` and `B*∥/|B| ∈ [0.98, 1.04]`.
+- **`GuidingCenter4dBoozer`: the polarised twin, in Boozer (White–Chance) coordinates**
+  `q = (θ, ζ, ψ, ρ∥)`, with `ϑ = (ψ + ρ∥I(ψ), -ψ_p(ψ) + ρ∥g(ψ), 0, 0)`,
+  `H = ρ∥²B²/2 + μB` and `B = B₀(1 - ε√(2ψ) cos θ)`. The safety factor is
+  `qₛ(ψ) = qₛ₀ + qₛ₁ψ`, the toroidal current `I = I₁ψ` and the poloidal current `g = g₀`, so
+  `det Ω = (det Θ_y)²` with `det Θ_y = (1 + ρ∥I₁)g₀ + I₁ψ/qₛ(ψ)`. The energy and `p_ζ = ϑ₂` are
+  exact invariants. The defaults, `B₀ = 1`, `ε = 0.1`, `qₛ₀ = 1.5`, `qₛ₁ = 0.5`, `I₁ = 0.1`,
+  `g₀ = 1`, `μ = 0.01` and `q₀ = (0.3, 0.2, 2.0, 0.5)`, give a passing orbit with `ψ ∈ [1.60, 2.02]`.
+- Both modules provide `odeproblem`, `iodeproblem`, `lodeproblem`, `idaeproblem`,
+  `idaeproblem_spark` and `ldaeproblem`, the invariants `(h = hamiltonian, pζ = toroidal_momentum)`,
+  `compute_energy_error`, `compute_toroidal_momentum_error` and `compute_momentum_error`, and
+  `f_loop`/`f_surface` on a plane where `ω` does not vanish: `(x₁, u)` and `(θ, ψ)`.
+- **Two extensions, `GuidingCenter4dPlots` (Makie) and `GuidingCenter4dPoincareInvariants`
+  (PoincareInvariants)**, give both modules `plot_solution`, `plot_phase_portrait` and
+  `plot_traces` (the poloidal projection, the four state components, and the relative errors of
+  the energy and the toroidal momentum), and `poincare_invariant_1st`/`_2nd` as `FirstPI{DT, 4}`
+  and `SecondPI{DT, 4}`.
+
+### Tests
+
+- **`test/guiding_center_4d.jl` and `test/guiding_center_4d_boozer.jl`** check every hand-coded
+  derivative (`∂ϑᵢ/∂qⱼ`, `∇H`, `f = ∂L/∂q`, `g`, `ḡ`, `ψ`) against ForwardDiff at `q₀` and along
+  the reference orbit, `Ωᵀ = -Ω`, `Ω q̇ = -∇H` and `det Ω > 0`; the field against the
+  specification and `∇ × A = B`; the structure that separates the two (one vanishing component and
+  no affine pair against the block form `[0 Θ_y; -Θ_yᵀ 0]`); `H` and `P_ζ` to `1e-11` over
+  `t ∈ [0, 100]` with `Gauss(4)` at `h = 0.01`; the first Poincaré invariant against an independent
+  quadrature, and against the second over the disc the loop bounds (Stokes' theorem); and that each
+  problem form reproduces the ODE solution. `VPRKGauss(2)` converges at second order on both
+  problems, with error constants three orders of magnitude apart.
+- `integration/lode_wiring.jl`, `integration/plots.jl` and `integration/poincare_invariants.jl`
+  cover the new constructors, plot recipes and extension.
+- **`scripts/verify_guiding_center_4d_field.jl`** checks `∇ × A = B`, the closed form of `|B|`,
+  `det Ω = (B*∥)²` and `det Ω = (det Θ_y)²` over the parameter domain. Symbolics reduces the first
+  two components of `∇ × A - B` and both Boozer identities to zero; the third component, `|B|`
+  and `det Ω = (B*∥)²` hold to `1e-15` at random points of the domain.
+
 ## [0.10.3] — 2026-12-04
 
 ### Bug fixes

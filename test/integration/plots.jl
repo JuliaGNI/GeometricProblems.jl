@@ -12,6 +12,8 @@ import GeometricProblems.LorenzAttractor as lorenz
 import GeometricProblems.LotkaVolterra2d as lv2
 import GeometricProblems.LotkaVolterra3d as lv3
 import GeometricProblems.LotkaVolterra4d as lv4
+import GeometricProblems.GuidingCenter4d as gc4
+import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.MasslessChargedParticle as mcp
 import GeometricProblems.PointVortices as pv
 import GeometricProblems.PointVorticesLinear as pvl
@@ -74,6 +76,15 @@ import GeometricProblems.PointVorticesLinear as pvl
         @test mcp.plot_phase_portrait(sol) isa Figure
         @test mcp.plot_solution(sol, ode) isa Figure
         @test mcp.plot_traces(sol, ode) isa Figure
+    end
+
+    @testset "Guiding centre 4d ($(nameof(M)))" for M in (gc4, gc4b)
+        ode = M.odeproblem()
+        sol = integrate(ode, Gauss(2))
+        @test M.plot_phase_portrait(sol) isa Figure
+        @test M.plot_phase_portrait(sol; nplot = 10, nt = 500, latex = false) isa Figure
+        @test M.plot_solution(sol, ode) isa Figure
+        @test M.plot_traces(sol, ode; latex = false) isa Figure
     end
 
     @testset "Point vortices" begin
