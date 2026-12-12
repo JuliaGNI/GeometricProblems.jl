@@ -230,15 +230,13 @@ end
         @test all(o -> o > 2.5, orders)
     end
 
-    # The pre-0.4 names are superseded by the two constructors above but kept for compatibility.
-    # Pin them to the error they throw, so that a repair — or an accidental revival against an
-    # interface that happens to fit — has to come past this test.
-    @testset "the pre-0.4 interface is still dead" begin
-        for M in LV2D
-            @test_throws UndefVarError M.ode_loop(4)
-            @test_throws UndefVarError M.iode_loop(4)
-            @test_throws UndefVarError M.ode_poincare_invariant_1st(0.01, 4, 10, 1)
-            @test_throws UndefVarError M.iode_poincare_invariant_1st(0.01, 4, 10, 1)
+    # The pre-0.4 interface is gone, not merely unexported.
+    @testset "the pre-0.4 names are removed" begin
+        for M in LV2D,
+            name in (:ode_loop, :iode_loop, :ode_poincare_invariant_1st,
+                :iode_poincare_invariant_1st)
+
+            @test !isdefined(M, name)
         end
     end
 end

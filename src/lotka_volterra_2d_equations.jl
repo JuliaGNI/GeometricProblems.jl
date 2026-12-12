@@ -12,9 +12,6 @@ export odeproblem, daeproblem,
 export poincare_invariant_1st,
        poincare_invariant_2nd
 
-export ode_poincare_invariant_1st,
-       iode_poincare_invariant_1st
-
 export compute_energy_error
 
 const Δt = 0.01
@@ -204,8 +201,7 @@ end
 # The Poincaré invariants are implemented in the `LotkaVolterra2dPoincareInvariants` extension
 # (loaded with PoincareInvariants), in the same shape as the `*Plots` extensions. `f_loop`,
 # `f_surface` and `initial_conditions_loop` above stay here instead: they parameterise and sample
-# the loop and the surface in phase space, need nothing optional to do it, and are read off the
-# module by the extension.
+# the loop and the surface in phase space and need nothing optional to do it.
 #
 @doc raw"""
     poincare_invariant_1st(N; DT = Float64, plan = PoincareInvariants.DEFAULT_FIRST_PLAN)
@@ -264,13 +260,3 @@ Lotka-Volterra 2d model share the same two-form.
 See also `poincare_invariant_1st`.
 """
 function poincare_invariant_2nd end
-
-# The four names below are the pre-0.4 interface. They are **dead** and throw `UndefVarError` when
-# called: the invariant needs `PoincareInvariant1st`, which PoincareInvariants 0.5 does not define,
-# and the two `*_loop` wrappers call `lotka_volterra_2d_ode`/`lotka_volterra_2d_iode`, which are now
-# `odeproblem`/`iodeproblem`. They are superseded by the two constructors above and kept only so
-# that the export list stays backwards compatible within 0.8; the extension has the details.
-function ode_loop end
-function iode_loop end
-function ode_poincare_invariant_1st end
-function iode_poincare_invariant_1st end
