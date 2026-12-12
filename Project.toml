@@ -17,14 +17,15 @@ Reexport = "189a3867-3050-52da-a836-e630ba90ab69"
 [compat]
 Documenter = "1"
 EulerLagrange = "0.5.2"
-# GeometricIntegrators 0.20, the floor of the test environment, requires GeometricBase 0.15.5, so
+# GeometricIntegrators 0.21, the floor of the test environment, requires GeometricBase 0.15.5, so
 # no lower 0.15.x resolves together with the tests.
 GeometricBase = "0.15.5"
 # `WienerProcess`, which the KuboOscillator builders pass as the noise object, first appears in
-# 0.21.3 — an earlier 0.21.x loads but throws when a builder is called. The bound is 0.21.5, the
-# first release for GeometricBase 0.15.
-GeometricEquations = "0.21.5"
-GeometricSolutions = "0.6.6, 0.7"
+# 0.21.3 — an earlier 0.21.x loads but throws when a builder is called. The bound is 0.21.9, the
+# floor that GeometricIntegrators 0.21 requires.
+GeometricEquations = "0.21.9"
+# 0.7.4 is the floor that GeometricIntegrators 0.21 requires.
+GeometricSolutions = "0.7.4"
 LinearAlgebra = "1"
 # Every SymbolicUtils 4.x requires NaNMath 1.1.2 or later, and EulerLagrange 0.5.2 needs
 # Symbolics 7, which needs SymbolicUtils 4, so no lower NaNMath 1.x can be installed.
@@ -36,9 +37,11 @@ Reexport = "1"
 Makie = "0.24"
 # The Poincaré-invariant extensions build `FirstPI`/`SecondPI`, which only 0.5 defines. The 0.4
 # bound covered the pre-0.4 interface that the extensions still carry but that has never worked
-# against a released PoincareInvariants, so nothing is lost by dropping it.
-PoincareInvariants = "0.5"
-julia = "1.12"
+# against a released PoincareInvariants, so nothing is lost by dropping it. The bound is 0.5.3,
+# the first release that accepts GeometricSolutions 0.7.
+PoincareInvariants = "0.5.3"
+# GeometricIntegrators 0.21, the floor of the test environment, requires julia 1.13.
+julia = "1.13"
 
 [weakdeps]
 Makie = "ee78f7c6-11fb-53f2-987a-cfe4a2b5a57a"

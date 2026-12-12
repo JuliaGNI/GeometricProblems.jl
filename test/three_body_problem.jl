@@ -1,4 +1,6 @@
-using GeometricIntegrators: Gauss, integrate, relative_maximum_error
+using GeometricEquations: ODEProblem
+using GeometricIntegrators: Gauss, ImplicitMidpoint, integrate, relative_maximum_error
+using GeometricSolutions: ReturnCode
 using GeometricProblems.ThreeBody
 using Test
 
@@ -61,15 +63,30 @@ include("helpers/integrate_quietly.jl")
     l = integrate(lodeproblem(; timespan = (0.0, 0.05), timestep = 0.01, parameters = mparams), Gauss(2))
     @test relative_maximum_error(h.q, l.q) < 1E-6
 
-    # Positive control for `integrate_quietly`. The suite emits no SimpleSolvers messages at all, so
-    # the silence assertions elsewhere cannot themselves distinguish "quiet" from "the filter matches
-    # nothing" — were those messages to move out of the `SimpleSolvers` module, all 33 call sites
-    # would keep passing vacuously. This integration is known to complain: the collisional
-    # `sympnets_initial_condition` cannot be integrated past its close encounter at any step size
-    # (see `ThreeBody.DEFAULT_TIMESTEP`), so the same expression that asserts silence there must
-    # report messages here.
+    # Positive control for `integrate_quietly`. The silence assertions elsewhere cannot themselves
+    # distinguish "quiet" from "the filter matches nothing": were the run loop's messages to move
+    # out of the `GeometricIntegratorsBase` module, every call site would keep passing vacuously.
+    # This integration is known to complain: the collisional `sympnets_initial_condition` cannot be
+    # integrated past its close encounter at any step size (see `ThreeBody.DEFAULT_TIMESTEP`), so
+    # the same filter that asserts silence there must report the run loop's messages here, and the
+    # run ends with `MaxIters`. The captured messages are not forwarded to the enclosing logger.
     collisional = hodeproblem(ThreeBody.sympnets_initial_condition.q,
         ThreeBody.sympnets_initial_condition.p;
         timespan = (0.0, 1.0), timestep = 0.5)
-    @test !isempty(simplesolvers_messages(collisional, Gauss(2)))
+    messages = @test_logs min_level = Warn solver_messages(collisional, Gauss(2))
+    @test !isempty(messages)
+    @test all(contains(r"^GeometricSolvers returned "), messages)
+    collisional_retcode = last(integrate_capturing_messages(collisional, Gauss(2))).retcode
+    @test collisional_retcode == ReturnCode.MaxIters
+
+    # Control for the forwarding: a warning of another module, raised inside `integrate`, reaches
+    # the enclosing logger and is not returned as a solver message.
+    function warning_field!(v, t, x, params)
+        @warn "unrelated warning from the vector field" maxlog = 1
+        v .= -x
+    end
+    unrelated = ODEProblem(warning_field!, (0.0, 0.1), 0.05, [1.0])
+    unrelated_messages = @test_logs (:warn, "unrelated warning from the vector field") solver_messages(
+        unrelated, ImplicitMidpoint())
+    @test isempty(unrelated_messages)
 end
