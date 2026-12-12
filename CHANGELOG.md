@@ -11,6 +11,18 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
+## [Unreleased] — targeting 0.11.0
+
+### Breaking Changes
+
+- **The pre-0.4 Poincaré-invariant names are removed** from the four Lotka-Volterra 2d modules
+  (`LotkaVolterra2d`, `LotkaVolterra2dGauge`, `LotkaVolterra2dSingular`,
+  `LotkaVolterra2dSymmetric`): `ode_poincare_invariant_1st` and `iode_poincare_invariant_1st`,
+  which were exported, and `ode_loop` and `iode_loop`. In 0.10 every call of them threw
+  `UndefVarError`, because they called names that PoincareInvariants 0.5 and this package no
+  longer define. Use `poincare_invariant_1st(N)`
+  with `PIEnsembleProblem`, `integrate` and `compute!` instead.
+
 ## [0.10.4] — 2026-12-11
 
 ### Added
