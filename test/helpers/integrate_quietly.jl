@@ -58,6 +58,6 @@ function integrate_quietly(problem, method; broken = false)
     messages, solution = integrate_capturing_messages(problem, method)
     # Assert on the distinct messages rather than their count, so that a failure reports what the
     # solver actually complained about.
-    @test isempty(messages) broken = broken # broken runs: JuliaGNI/GeometricIntegratorsBase.jl#88
+    @test isempty(messages) broken = broken # issue of the broken call sites: GeometricIntegratorsBase.jl#88
     solution
 end

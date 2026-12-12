@@ -73,11 +73,11 @@ include("helpers/integrate_quietly.jl")
     collisional = hodeproblem(ThreeBody.sympnets_initial_condition.q,
         ThreeBody.sympnets_initial_condition.p;
         timespan = (0.0, 1.0), timestep = 0.5)
-    messages = @test_logs min_level = Warn solver_messages(collisional, Gauss(2))
+    captured = @test_logs min_level = Warn integrate_capturing_messages(collisional, Gauss(2))
+    messages, collisional_solution = captured
     @test !isempty(messages)
     @test all(contains(r"^GeometricSolvers returned "), messages)
-    collisional_retcode = last(integrate_capturing_messages(collisional, Gauss(2))).retcode
-    @test collisional_retcode == ReturnCode.MaxIters
+    @test collisional_solution.retcode == ReturnCode.MaxIters
 
     # Control for the forwarding: a warning of another module, raised inside `integrate`, reaches
     # the enclosing logger and is not returned as a solver message.
