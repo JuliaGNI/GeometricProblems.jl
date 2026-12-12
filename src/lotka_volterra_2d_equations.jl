@@ -201,8 +201,7 @@ end
 # The Poincaré invariants are implemented in the `LotkaVolterra2dPoincareInvariants` extension
 # (loaded with PoincareInvariants), in the same shape as the `*Plots` extensions. `f_loop`,
 # `f_surface` and `initial_conditions_loop` above stay here instead: they parameterise and sample
-# the loop and the surface in phase space, need nothing optional to do it, and are read off the
-# module by the extension.
+# the loop and the surface in phase space and need nothing optional to do it.
 #
 @doc raw"""
     poincare_invariant_1st(N; DT = Float64, plan = PoincareInvariants.DEFAULT_FIRST_PLAN)

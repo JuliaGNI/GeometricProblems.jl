@@ -11,7 +11,7 @@ import GeometricProblems.LotkaVolterra2dSymmetric
 # declare these names and all four need methods here. The bodies are identical up to the module
 # they resolve their equations in, hence the loop.
 #
-# `poincare_invariant_1st`/`poincare_invariant_2nd` are the live interface. They build the
+# `poincare_invariant_1st`/`poincare_invariant_2nd` are the interface. They build the
 # invariants of PoincareInvariants 0.5 over the module's own one- and two-form: both are already
 # in-place with the `form(out, t, z, p)` argument order the package calls, so they are passed
 # through unwrapped. `D = 2`: these are *degenerate* Lagrangian systems, whose loop and surface

@@ -20,8 +20,8 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `LotkaVolterra2dSymmetric`): `ode_poincare_invariant_1st` and `iode_poincare_invariant_1st`,
   which were exported, and `ode_loop` and `iode_loop`. In 0.10 every call of them threw
   `UndefVarError`, because they called names that PoincareInvariants 0.5 and this package no
-  longer define. Use `poincare_invariant_1st(N)`
-  with `PIEnsembleProblem`, `integrate` and `compute!` instead.
+  longer define. Use `poincare_invariant_1st(N)` with `PIEnsembleProblem`, `integrate` and
+  `compute!` instead.
 
 ## [0.10.4] — 2026-12-11
 
@@ -1241,7 +1241,7 @@ plan IDs (`P*`) below refer to them.
   warning docstring. It remains unregistered (a 3-D Lotka-Volterra admits no non-degenerate
   Lagrangian); not deleted.
 
-[Unreleased]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.10.4...HEAD
 [0.9.0]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.8.3...v0.9.0
 [0.8.1]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.7.4...v0.8.0
