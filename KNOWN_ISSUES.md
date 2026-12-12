@@ -60,3 +60,22 @@ Defects found during review and recorded, not fixed.
   (`_time_limits!`).
 - **Fix:** skip the call when `ts[begin] == ts[end]`, as `_time_limits!` does, with a test per
   extension.
+
+## KI-9 · Four linear-wave runs warn at round-off under GeometricIntegratorsBase 0.8's default `f_abstol`
+
+- **Kind:** upstream
+- **Evidence:** the `HODEProblem` and `HODEEnsemble` runs of `LinearWave` with
+  `ImplicitMidpoint()` reach the round-off floor of their residual above the default
+  `f_abstol = max(8, solversize(method, problem)) * eps(T)` of GeometricIntegratorsBase 0.8, so
+  GeometricSolvers reports their steps as failed and the run loop warns. With GeometricIntegrators
+  0.21.0 and GeometricIntegratorsBase 0.8.1, through `integrate_capturing_messages`:
+  `hodeproblem(256; timespan = (0.0, 0.25), timestep = 1 / 400)` in `test/linear_wave.jl` gives
+  `MAXITERS` after 100 iterations at residual norms 7.9e-13 to 1.48e-11; the `hodeensemble` of
+  three `μ` in the same file gives `STALLED` after 2 iterations at 7.1e-15; the two
+  `hodeensemble`s in `test/integration/eulerlagrange_ensembles.jl` give `STALLED` after 2
+  iterations at 9.9e-15 to 6.5e-14. The `lodeensemble` of the same parameters stays silent. The
+  four silence assertions pass `broken = true` to `integrate_quietly` and are reported `Broken`.
+  The default `f_abstol` against a problem's round-off floor is
+  JuliaGNI/GeometricIntegratorsBase.jl#88.
+- **Fix:** once GeometricIntegratorsBase's default tolerance accepts these steps, the four
+  assertions error as an Unexpected Pass; remove `broken = true` from them.
