@@ -23,6 +23,22 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   longer define. Use `poincare_invariant_1st(N)` with `PIEnsembleProblem`, `integrate` and
   `compute!` instead.
 
+### Changed
+
+- **The tests run on GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8**, and the floors
+  follow what 0.21 requires: `julia = "1.13"`, `GeometricEquations = "0.21.9"`,
+  `GeometricSolutions = "0.7.4"` and `PoincareInvariants = "0.5.3"` (the first release that
+  accepts GeometricSolutions 0.7) in `Project.toml`, and `ForwardDiff = "1.4"` in
+  `test/Project.toml`. GeometricIntegratorsBase 0.8 reports a failed nonlinear solve itself, from
+  its own module, so the log filter of `test/helpers/integrate_quietly.jl` moves from
+  `:SimpleSolvers` to `:GeometricIntegratorsBase`; under 0.8 the old filter matches nothing, so
+  every silence assertion would pass vacuously. The positive control in
+  `test/three_body_problem.jl` now also checks that each message is the run loop's and that the run
+  ends with `MaxIters`, and a second control checks that a warning of another module raised inside
+  `integrate` reaches the enclosing logger and is not taken for a solver message. Four
+  `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the new default `f_abstol`; their
+  silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
+
 ## [0.10.4] — 2026-12-11
 
 ### Added

@@ -19,37 +19,35 @@ Unicode = "4ec0a83e-493e-50e2-b9ac-8f72acf5a8f5"
 GeometricProblems = {path = ".."}
 
 # GeometricIntegrators is a test-only dependency, so its bound belongs here, where it is
-# resolved, and not in the root project. The bound is 0.20, the first release whose
-# `SymmetricProjection` and `MidpointProjection` take `R∞ = 1` on a `DAEProblem`; with the
-# `R∞ = -1` of the `Gauss(1)` tableau, which earlier releases take, the projection of
-# `LotkaVolterra2d.daeproblem` in `lotka_volterra_2d.jl` stays at its initial state. 0.20 requires
-# GeometricBase 0.15.5 and GeometricIntegratorsBase 0.7.2.
+# resolved, and not in the root project. The bound is 0.21, the first release on
+# GeometricIntegratorsBase 0.8, whose run loop reports a failed nonlinear solve with a warning from
+# its own module; `helpers/integrate_quietly.jl` filters on that module. 0.21 requires julia 1.13,
+# GeometricEquations 0.21.9, GeometricSolutions 0.7.4, ForwardDiff 1.4 and GeometricIntegratorsBase
+# 0.8, and its `SymmetricProjection` and `MidpointProjection` take `R∞ = 1` on a `DAEProblem`, which
+# the projection of `LotkaVolterra2d.daeproblem` in `lotka_volterra_2d.jl` needs.
 #
-# ForwardDiff starts at 0.10.36 because Symbolics 7, which the EulerLagrange floor pulls in,
-# accepts no earlier 0.10.x.
+# ForwardDiff starts at 1.4, the floor that GeometricIntegrators 0.21 requires.
 #
-# GeometricIntegratorsBase is named explicitly, although nothing here loads it, because the bound
-# is what this suite actually depends on: `ImplicitMidpoint` is its method, not a Runge-Kutta one
-# (GeometricIntegrators 0.18 names its own `ImplicitMidpointRK`), and only 0.6.2 and later
-# implement it for the `PODEProblem`/`HODEProblem`s the tests below integrate. The bound is 0.7.2,
-# the floor that GeometricIntegrators 0.20 requires.
+# GeometricIntegratorsBase is named explicitly, although nothing here imports it, because the bound
+# is what this suite actually depends on: `ImplicitMidpoint` is its method, and the log filter of
+# `helpers/integrate_quietly.jl` names its module. The bound is 0.8, the floor that
+# GeometricIntegrators 0.21 requires.
 #
 # PoincareInvariants makes Pkg precompile the `LotkaVolterra2dPoincareInvariants`,
 # `MasslessChargedParticlePoincareInvariants` and `GuidingCenter4dPoincareInvariants` extensions
 # during the test run, so that a syntax or resolution error in any of them fails CI, and it supplies the invariants the advection tests compute.
 # See `integration/poincare_invariants.jl`.
 #
-# StaticArrays starts at 1.9.13 because every SimpleSolvers 0.14.x, which the GeometricIntegrators
-# and GeometricIntegratorsBase floors pull in, requires 1.9.13 or later.
+# StaticArrays starts at 1.9.13, the floor that GeometricIntegrators 0.21 requires.
 [compat]
 Aqua = "0.8.18"
 CairoMakie = "0.15"
-ForwardDiff = "0.10.36, 1"
-GeometricIntegrators = "0.20"
-GeometricIntegratorsBase = "0.7.2"
+ForwardDiff = "1.4"
+GeometricIntegrators = "0.21"
+GeometricIntegratorsBase = "0.8"
 Logging = "1"
 SafeTestsets = "0.1"
 StaticArrays = "1.9.13"
 Test = "1"
 Unicode = "1"
-julia = "1.12"
+julia = "1.13"

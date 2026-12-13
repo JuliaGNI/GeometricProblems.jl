@@ -94,14 +94,20 @@ end
     q₀ = lw.initial_condition(lw.μ̃, N_wave).q
     p₀ = lw.initial_condition(lw.μ̃, N_wave).p
 
-    hsol = integrate_quietly(lw.hodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint())
+    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    hsol = integrate_quietly(
+        lw.hodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint();
+        broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
     lsol = integrate_quietly(lw.lodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint())
     @test length(hsol.s) == 2
     @test length(lsol.s) == 2
     @test hsol.s[2].q.d.parent ≉ hsol.s[1].q.d.parent
     @test lsol.s[2].q.d.parent ≉ lsol.s[1].q.d.parent
 
-    hsol_ic = integrate_quietly(lw.hodeensemble([q₀, q₀ .+ 0.01], [p₀, p₀]), ImplicitMidpoint())
+    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    hsol_ic = integrate_quietly(
+        lw.hodeensemble([q₀, q₀ .+ 0.01], [p₀, p₀]), ImplicitMidpoint();
+        broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
     @test length(hsol_ic.s) == 2
     @test hsol_ic.s[2].q.d.parent ≉ hsol_ic.s[1].q.d.parent
 end
