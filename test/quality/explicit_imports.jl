@@ -9,19 +9,28 @@ const NON_PUBLIC_IMPORTS = (
 const NON_PUBLIC_QUALIFIED = (
     :parameter_types, # GeometricEquations
 )
-
-test_explicit_imports(
-    GeometricProblems;
-    no_implicit_imports = false, # lotka_volterra_2d uses implicit imports
-    all_explicit_imports_are_public = (; ignore = NON_PUBLIC_IMPORTS),
-    all_qualified_accesses_are_public = (; ignore = NON_PUBLIC_QUALIFIED)
-)
-
-using CairoMakie
-
 const DIAGNOSTICS_PLOTS_NON_PUBLIC_IMPORTS = (
     :subscript, # GeometricProblems.Diagnostics
 )
+const POINCARE_NON_PUBLIC_QUALIFIED = (
+    :DEFAULT_FIRST_PLAN,  # PoincareInvariants
+    :DEFAULT_SECOND_PLAN  # PoincareInvariants
+)
+
+# `ExplicitImports` walks any extension already loaded in the session, so the root check
+# includes the extension ignore lists; each extension `@testset` enforces its own subset.
+test_explicit_imports(
+    GeometricProblems;
+    no_implicit_imports = false, # problem submodules use implicit imports
+    all_explicit_imports_are_public = (;
+        ignore = (NON_PUBLIC_IMPORTS..., DIAGNOSTICS_PLOTS_NON_PUBLIC_IMPORTS...)
+    ),
+    all_qualified_accesses_are_public = (;
+        ignore = (NON_PUBLIC_QUALIFIED..., POINCARE_NON_PUBLIC_QUALIFIED...)
+    )
+)
+
+using CairoMakie
 
 @testset "DiagnosticsPlots" begin
     ext = Base.get_extension(GeometricProblems, :DiagnosticsPlots)
@@ -55,11 +64,6 @@ for name in (
 end
 
 using PoincareInvariants
-
-const POINCARE_NON_PUBLIC_QUALIFIED = (
-    :DEFAULT_FIRST_PLAN,  # PoincareInvariants
-    :DEFAULT_SECOND_PLAN  # PoincareInvariants
-)
 
 for name in (
     :GuidingCenter4dPoincareInvariants,
