@@ -4,6 +4,7 @@ const GROUPS = isempty(ARGS) ? ["core", "slow"] : ARGS
 
 if "core" in GROUPS
     @safetestset "Aqua" include("quality/aqua.jl")
+    @safetestset "ExplicitImports" include("quality/explicit_imports.jl")
     @safetestset "Unicode normalization (NFC)" include("integration/unicode_normalization.jl")
     @safetestset "Default timespan/timestep constants" include("integration/default_timespan_timestep.jl")
     @safetestset "Bump initial condition: test derivative." include("bump_initial_condition.jl")

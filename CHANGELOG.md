@@ -39,6 +39,13 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the new default `f_abstol`; their
   silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
 
+### Tests
+
+- **`test/quality/explicit_imports.jl`** runs `ExplicitImports.test_explicit_imports` on
+  `GeometricProblems` and all thirteen `Makie` and `PoincareInvariants` extensions in the `core`
+  group, with named `ignore` lists for non-public upstream symbols. `ExplicitImports = "1.15"` is
+  added to `test/Project.toml`.
+
 ## [0.10.4] — 2026-12-11
 
 ### Added
