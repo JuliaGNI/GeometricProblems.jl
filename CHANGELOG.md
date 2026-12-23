@@ -39,6 +39,13 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the new default `f_abstol`; their
   silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
 
+### Documentation
+
+- **The massless charged particle page has a section on the constraint `p = ϑ(q)`** of its
+  degenerate Lagrangian. It integrates `lodeproblem` over 1000 steps with `VPRKGauss(2)` and with
+  `MidpointProjection(VPRKGauss(2))`, plots `p - ϑ(q)` of each run and prints its largest absolute
+  entry.
+
 ### Tests
 
 - **All fourteen zero-allocation assertions read through `min_allocated` in
