@@ -77,7 +77,7 @@ function _kw_alloc_probe(sink::Base.RefValue{Vector{Int}}; allocate::Bool)
 end
 
 # Unit checks for `min_allocated`: warm-up exclusion, spike rejection, explicit count, keyword
-# forwarding, and a positive control.
+# forwarding, invalid count rejection, and a positive control.
 function check_min_allocated()
     sink = Ref(Int[])
 
@@ -101,6 +101,13 @@ function check_min_allocated()
     @test min_allocated(_kw_alloc_probe, sink; allocate = true) > 0
     @test min_allocated(2, _kw_alloc_probe, sink; allocate = false) == 0
     @test min_allocated(2, _kw_alloc_probe, sink; allocate = true) > 0
+
+    c[] = 0
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        0, _alloc_on_call, c, sink, 1)
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        -1, _alloc_on_call, c, sink, 1)
+    @test c[] == 0
 
     @test min_allocated(collect, (1, 2, 3, 4)) > 0
 end

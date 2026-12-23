@@ -2,11 +2,12 @@
     min_allocated([n::Int = 5,] f, args...; kw...)
 
 Warm up `f(args...; kw...)` once, then evaluate `@allocated f(args...; kw...)` `n` times
-and return the minimum byte count. Measuring through a function barrier avoids global-scope
-boxing, and taking the minimum over warm readings filters sporadic runtime or cross-thread
-allocation spikes.
+(`n >= 1`) and return the minimum byte count. Measuring through a function barrier avoids
+global-scope boxing, and taking the minimum over warm readings filters sporadic runtime or
+cross-thread allocation spikes.
 """
 function min_allocated(n::Int, f::F, args...; kw...) where {F}
+    n >= 1 || throw(ArgumentError("min_allocated requires n >= 1, got $n"))
     f(args...; kw...)
     bytes = typemax(Int)
     for _ in 1:n
