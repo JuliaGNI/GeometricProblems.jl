@@ -10,6 +10,8 @@ using GeometricEquations: functions, parameters
 using GeometricSolutions
 using PoincareInvariants
 
+include("allocations.jl")
+
 # States along the reference orbit of the default initial condition, integrated with an
 # eighth-order Gauss method at a step far below the default one.
 function reference_orbit(M; T = 100.0, h = 0.01)
@@ -58,14 +60,63 @@ function check_derivatives(M, q)
     @test ϕ ≈ λ atol = tol
 end
 
-function allocations(f::F, args...) where {F}
-    f(args...)
-    @allocated f(args...)
+function _alloc_on_call(
+        counter::Base.RefValue{Int}, sink::Base.RefValue{Vector{Int}}, spike_at::Int)
+    counter[] += 1
+    if counter[] == spike_at
+        sink[] = Vector{Int}(undef, 64)
+    end
+    return nothing
+end
+
+function _kw_alloc_probe(sink::Base.RefValue{Vector{Int}}; allocate::Bool)
+    if allocate
+        sink[] = Vector{Int}(undef, 64)
+    end
+    return nothing
+end
+
+# Unit checks for `min_allocated`: warm-up exclusion, spike rejection, explicit count, keyword
+# forwarding, invalid count rejection, and a positive control.
+function check_min_allocated()
+    sink = Ref(Int[])
+
+    c = Ref(0)
+    @test min_allocated(1, _alloc_on_call, c, sink, 1) == 0
+    @test c[] == 2
+
+    c[] = 0
+    @test min_allocated(_alloc_on_call, c, sink, 2) == 0
+    @test c[] == 6
+
+    c[] = 0
+    @test min_allocated(_alloc_on_call, c, sink, 6) == 0
+    @test c[] == 6
+
+    c[] = 0
+    @test min_allocated(3, _alloc_on_call, c, sink, 2) == 0
+    @test c[] == 4
+
+    @test min_allocated(_kw_alloc_probe, sink; allocate = false) == 0
+    @test min_allocated(_kw_alloc_probe, sink; allocate = true) > 0
+    @test min_allocated(2, _kw_alloc_probe, sink; allocate = false) == 0
+    @test min_allocated(2, _kw_alloc_probe, sink; allocate = true) > 0
+
+    c[] = 0
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        0, _alloc_on_call, c, sink, 1)
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        -1, _alloc_on_call, c, sink, 1)
+    @test c[] == 0
+
+    @test min_allocated(collect, (1, 2, 3, 4)) > 0
 end
 
 # The in-place functions of the problems allocate nothing, and the vector field and the symplectic
 # matrix agree exactly with the array-valued `velocity` and `ω`.
 function check_in_place(M, q)
+    check_min_allocated()
+
     t = 0.0
     p = M.default_parameters()
     v = M.velocity(t, q, p)
@@ -81,25 +132,26 @@ function check_in_place(M, q)
     M.guiding_center_ω(Ω, t, q, p)
     @test Ω == M.ω(t, q, p)
 
-    @test allocations(M.guiding_center_v, out, t, q, p) == 0
-    @test allocations(M.guiding_center_ϑ, out, t, q, v, p) == 0
-    @test allocations(M.guiding_center_f, out, t, q, v, p) == 0
-    @test allocations(M.guiding_center_f̄, out, t, q, v, p) == 0
-    @test allocations(M.guiding_center_g, out, t, q, v, p) == 0
-    @test allocations(M.guiding_center_ḡ, out, t, q, λ, p) == 0
-    @test allocations(M.guiding_center_ϕ, out, t, q, θ, p) == 0
-    @test allocations(M.guiding_center_ψ, out, t, q, θ, v, θ, p) == 0
-    @test allocations(M.guiding_center_ω, Ω, t, q, p) == 0
+    @test min_allocated(collect, q) > 0
+    @test min_allocated(M.guiding_center_v, out, t, q, p) == 0
+    @test min_allocated(M.guiding_center_ϑ, out, t, q, v, p) == 0
+    @test min_allocated(M.guiding_center_f, out, t, q, v, p) == 0
+    @test min_allocated(M.guiding_center_f̄, out, t, q, v, p) == 0
+    @test min_allocated(M.guiding_center_g, out, t, q, v, p) == 0
+    @test min_allocated(M.guiding_center_ḡ, out, t, q, λ, p) == 0
+    @test min_allocated(M.guiding_center_ϕ, out, t, q, θ, p) == 0
+    @test min_allocated(M.guiding_center_ψ, out, t, q, θ, v, θ, p) == 0
+    @test min_allocated(M.guiding_center_ω, Ω, t, q, p) == 0
 
     # The same with a Dual state, as the automatic Jacobians of the nonlinear solvers evaluate
     # these functions.
     qᵈ = [ForwardDiff.Dual{Nothing}(x, 1.0, 0.0) for x in q]
     outᵈ = similar(qᵈ)
     Ωᵈ = similar(qᵈ, 4, 4)
-    @test allocations(M.guiding_center_v, outᵈ, t, qᵈ, p) == 0
-    @test allocations(M.guiding_center_ϑ, outᵈ, t, qᵈ, qᵈ, p) == 0
-    @test allocations(M.guiding_center_f, outᵈ, t, qᵈ, qᵈ, p) == 0
-    @test allocations(M.guiding_center_ω, Ωᵈ, t, qᵈ, p) == 0
+    @test min_allocated(M.guiding_center_v, outᵈ, t, qᵈ, p) == 0
+    @test min_allocated(M.guiding_center_ϑ, outᵈ, t, qᵈ, qᵈ, p) == 0
+    @test min_allocated(M.guiding_center_f, outᵈ, t, qᵈ, qᵈ, p) == 0
+    @test min_allocated(M.guiding_center_ω, Ωᵈ, t, qᵈ, p) == 0
 
     # With mixed-precision parameters, the entries of each tuple share one type, as those of an
     # array do, so that no product rounds to the narrower type before it meets the wider one.

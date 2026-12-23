@@ -41,6 +41,14 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 
 ### Tests
 
+- **All fourteen zero-allocation assertions read through `min_allocated` in
+  `test/helpers/allocations.jl`**, replacing the single-reading `@allocated` wrappers in
+  `test/helpers/guiding_center_4d_checks.jl` (thirteen assertions covering `GuidingCenter4d` and
+  `GuidingCenter4dBoozer`) and `test/lotka_volterra_4d.jl` (one assertion evaluated in `Float32`
+  and `Float64`). Taking the minimum of five warm readings after one warm-up call filters sporadic
+  runtime or cross-thread allocation spikes while keeping zero-overhead function barriers. Positive
+  controls verify that the barrier reports real allocations, and unit checks cover warm-up
+  exclusion, spike rejection, explicit reading counts and keyword forwarding.
 - **`test/quality/explicit_imports.jl`** runs `ExplicitImports.test_explicit_imports` on
   `GeometricProblems` and all thirteen `Makie` and `PoincareInvariants` extensions in the `core`
   group, with named `ignore` lists for non-public upstream symbols. `ExplicitImports = "1.15"` is
