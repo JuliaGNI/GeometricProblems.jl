@@ -46,8 +46,13 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   showed the output of an older release; its `julia` bound is now `"1.13"` too. The linear-wave
   example passes `f_abstol = 1e-11`, because its solver residual stalls at round-off above the
   default tolerance. That default is the same in 0.7, which gives no warning, but the run loop of
-  0.8 warns (KI-9). The only figure that changes is the constraint error in
-  `docs/src/diagnostics.md`, at round-off.
+  0.8 warns (KI-9). Two figures change, both at round-off: the constraint error in
+  `docs/src/diagnostics.md` and that of the projected run in
+  `docs/src/massless_charged_particle.md`.
+- **The massless charged particle page has a section on the constraint `p = ϑ(q)`** of its
+  degenerate Lagrangian. It integrates `lodeproblem` over 1000 steps with `VPRKGauss(2)` and with
+  `MidpointProjection(VPRKGauss(2))`, plots `p - ϑ(q)` of each run and prints its largest absolute
+  entry.
 
 ### Tests
 
