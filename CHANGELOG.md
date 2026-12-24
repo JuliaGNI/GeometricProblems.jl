@@ -39,6 +39,15 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the new default `f_abstol`; their
   silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
 
+### Documentation
+
+- **The manual builds against GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8**, the
+  releases that the tests run on. `docs/Project.toml` capped them at 0.20 and 0.7, so the manual
+  showed the output of an older release; its `julia` bound is now `"1.13"` too. The linear-wave
+  example passes `f_abstol = 1e-11`, because its solver residual stalls at round-off above the new
+  default and the run loop then warns (KI-9). The only figure that changes is the constraint error
+  in `docs/src/diagnostics.md`, at round-off.
+
 ### Tests
 
 - **All fourteen zero-allocation assertions read through `min_allocated` in

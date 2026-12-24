@@ -47,7 +47,9 @@ And if we integrate we get:
 # solves a dense 2n-dimensional nonlinear system, so the cost of the integration grows as n³.
 N = 128
 
-sol = integrate(lw.hodeproblem(N), ImplicitMidpoint())
+# The residual of a converged step stalls at round-off, at a few 1e-12, which is above the default
+# solver tolerance. `f_abstol` lifts the tolerance above that floor.
+sol = integrate(lw.hodeproblem(N), ImplicitMidpoint(); f_abstol = 1e-11)
 
 Ω  = lw.interior_domain(N)        # the N interior points; q = 0 at ξ = ±1/2
 nt = length(sol.t) - 1             # the time axis of a DataSeries runs 0:nt
