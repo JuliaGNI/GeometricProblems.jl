@@ -36,7 +36,7 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `test/three_body_problem.jl` now also checks that each message is the run loop's and that the run
   ends with `MaxIters`, and a second control checks that a warning of another module raised inside
   `integrate` reaches the enclosing logger and is not taken for a solver message. Four
-  `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the new default `f_abstol`; their
+  `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the default `f_abstol`; their
   silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
 
 ### Documentation
@@ -44,9 +44,10 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 - **The manual builds against GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8**, the
   releases that the tests run on. `docs/Project.toml` capped them at 0.20 and 0.7, so the manual
   showed the output of an older release; its `julia` bound is now `"1.13"` too. The linear-wave
-  example passes `f_abstol = 1e-11`, because its solver residual stalls at round-off above the new
-  default and the run loop then warns (KI-9). The only figure that changes is the constraint error
-  in `docs/src/diagnostics.md`, at round-off.
+  example passes `f_abstol = 1e-11`, because its solver residual stalls at round-off above the
+  default tolerance. That default is the same in 0.7, which gives no warning, but the run loop of
+  0.8 warns (KI-9). The only figure that changes is the constraint error in
+  `docs/src/diagnostics.md`, at round-off.
 
 ### Tests
 
