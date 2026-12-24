@@ -75,7 +75,10 @@ Defects found during review and recorded, not fixed.
   `hodeensemble`s in `test/integration/eulerlagrange_ensembles.jl` give `STALLED` after 2
   iterations at 9.9e-15 to 6.5e-14. The `lodeensemble` of the same parameters stays silent. The
   four silence assertions pass `broken = true` to `integrate_quietly` and are reported `Broken`.
+  The example of `docs/src/linear_wave.md`, `hodeproblem(128)`, warns in the same way at the
+  default and passes `f_abstol = 1e-11` instead.
   The default `f_abstol` against a problem's round-off floor is
   JuliaGNI/GeometricIntegratorsBase.jl#88.
 - **Fix:** once GeometricIntegratorsBase's default tolerance accepts these steps, the four
-  assertions error as an Unexpected Pass; remove `broken = true` from them.
+  assertions error as an Unexpected Pass; remove `broken = true` from them, and `f_abstol` from
+  the example.
