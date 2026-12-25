@@ -20,7 +20,7 @@ GeometricProblems = {path = ".."}
 [compat]
 CairoMakie = "0.15"
 DocumenterCitations = "1"
-GeometricIntegrators = "0.21"
+GeometricIntegrators = "0.21, 0.22"
 GeometricIntegratorsBase = "0.8"
 LaTeXStrings = "1"
 julia = "1.13"
