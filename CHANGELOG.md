@@ -38,6 +38,10 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `integrate` reaches the enclosing logger and is not taken for a solver message. Four
   `ImplicitMidpoint` runs of `LinearWave` warn at round-off under the default `f_abstol`; their
   silence assertions are marked broken (KI-9, JuliaGNI/GeometricIntegratorsBase.jl#88).
+- **GeometricSolutions 0.8 is accepted** (`[compat] GeometricSolutions = "0.7.4, 0.8"`, from
+  `"0.7.4"`). The one breaking change of 0.8 is that `TimeSeries` loses the type parameter `N`, its
+  number of steps. The methods of this package name at most the first parameter, `TimeSeries{T}`,
+  so they dispatch as before, and no code changes.
 
 ### Documentation
 
