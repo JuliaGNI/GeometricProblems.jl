@@ -11,7 +11,7 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
-## [Unreleased] — targeting 0.11.0
+## [0.11.0] — 2026-12-26
 
 ### Breaking Changes
 
@@ -25,6 +25,7 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 
 ### Changed
 
+- **Julia 1.13 is required**, from 1.12. On Julia 1.12, Pkg keeps GeometricProblems 0.10.
 - **The tests run on GeometricIntegrators 0.21 and GeometricIntegratorsBase 0.8**, and the floors
   follow what 0.21 requires: `julia = "1.13"`, `GeometricEquations = "0.21.9"`,
   `GeometricSolutions = "0.7.4"` and `PoincareInvariants = "0.5.3"` (the first release that
@@ -1296,7 +1297,8 @@ plan IDs (`P*`) below refer to them.
   warning docstring. It remains unregistered (a 3-D Lotka-Volterra admits no non-degenerate
   Lagrangian); not deleted.
 
-[Unreleased]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.10.4...HEAD
+[Unreleased]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.10.4...v0.11.0
 [0.9.0]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.8.3...v0.9.0
 [0.8.1]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/JuliaGNI/GeometricProblems.jl/compare/v0.7.4...v0.8.0
