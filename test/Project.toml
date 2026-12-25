@@ -20,7 +20,7 @@ Unicode = "4ec0a83e-493e-50e2-b9ac-8f72acf5a8f5"
 GeometricProblems = {path = ".."}
 
 # GeometricIntegrators is a test-only dependency, so its bound belongs here, where it is
-# resolved, and not in the root project. The bound is 0.21, the first release on
+# resolved, and not in the root project. The floor is 0.21, the first release on
 # GeometricIntegratorsBase 0.8, whose run loop reports a failed nonlinear solve with a warning from
 # its own module; `helpers/integrate_quietly.jl` filters on that module. 0.21 requires julia 1.13,
 # GeometricEquations 0.21.9, GeometricSolutions 0.7.4, ForwardDiff 1.4 and GeometricIntegratorsBase
