@@ -42,6 +42,11 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
   `"0.7.4"`). The one breaking change of 0.8 is that `TimeSeries` loses the type parameter `N`, its
   number of steps. The methods of this package name at most the first parameter, `TimeSeries{T}`,
   so they dispatch as before, and no code changes.
+- **The tests and the manual accept GeometricIntegrators 0.22**: `"0.21"` becomes `"0.21, 0.22"` in
+  `test/Project.toml` and `docs/Project.toml`, and both environments resolve to 0.22.0. Neither uses
+  a method that 0.22 removes or changes in its signature, so no code changes. 0.22 also changes the
+  solver options of a projected method that is given some of them; every projected method here runs
+  with the default options, which stay the same.
 
 ### Documentation
 
