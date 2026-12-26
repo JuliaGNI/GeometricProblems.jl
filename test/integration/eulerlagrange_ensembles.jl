@@ -23,7 +23,8 @@ function _perturbed(M, field, δ)
 end
 
 # Run both an initial-condition ensemble and a parameter ensemble through a HODE and a LODE
-# integration, and assert that distinct samples yield distinct trajectories. The default
+# integration, and assert that distinct samples yield distinct trajectories, that each ensemble
+# member matches its single-problem integration, and that HODE and LODE agree. The default
 # initial conditions are passed explicitly because the modules name them differently
 # (e.g. `q₀`, `θ₀`, `initial_condition.q`). Every module is integrated over its own default
 # timespan and timestep, which also keeps those defaults covered.
@@ -37,6 +38,18 @@ function test_ensembles(M, field, δ, q₀, p₀)
     @test length(lsol.s) == 2
     @test hsol.s[2].q.d.parent ≉ hsol.s[1].q.d.parent
     @test lsol.s[2].q.d.parent ≉ lsol.s[1].q.d.parent
+    for k in eachindex(param_vec)
+        hsingle = integrate_quietly(
+            M.hodeproblem(; parameters = param_vec[k]), ImplicitMidpoint())
+        lsingle = integrate_quietly(
+            M.lodeproblem(; parameters = param_vec[k]), ImplicitMidpoint())
+        @test hsol.s[k].q.d.parent ≈ hsingle.q.d.parent
+        @test hsol.s[k].p.d.parent ≈ hsingle.p.d.parent
+        @test lsol.s[k].q.d.parent ≈ lsingle.q.d.parent
+        @test lsol.s[k].p.d.parent ≈ lsingle.p.d.parent
+        @test hsol.s[k].q.d.parent ≈ lsol.s[k].q.d.parent
+        @test hsol.s[k].p.d.parent ≈ lsol.s[k].p.d.parent
+    end
 
     # Varying initial conditions only.
     q₀_vec = [q₀, q₀ .+ 0.1]
@@ -47,6 +60,18 @@ function test_ensembles(M, field, δ, q₀, p₀)
     @test length(lsol_ic.s) == 2
     @test hsol_ic.s[2].q.d.parent ≉ hsol_ic.s[1].q.d.parent
     @test lsol_ic.s[2].q.d.parent ≉ lsol_ic.s[1].q.d.parent
+    for k in eachindex(q₀_vec)
+        hsingle_ic = integrate_quietly(
+            M.hodeproblem(q₀_vec[k], p₀_vec[k]), ImplicitMidpoint())
+        lsingle_ic = integrate_quietly(
+            M.lodeproblem(q₀_vec[k], p₀_vec[k]), ImplicitMidpoint())
+        @test hsol_ic.s[k].q.d.parent ≈ hsingle_ic.q.d.parent
+        @test hsol_ic.s[k].p.d.parent ≈ hsingle_ic.p.d.parent
+        @test lsol_ic.s[k].q.d.parent ≈ lsingle_ic.q.d.parent
+        @test lsol_ic.s[k].p.d.parent ≈ lsingle_ic.p.d.parent
+        @test hsol_ic.s[k].q.d.parent ≈ lsol_ic.s[k].q.d.parent
+        @test hsol_ic.s[k].p.d.parent ≈ lsol_ic.s[k].p.d.parent
+    end
 end
 
 @testset "Duffing oscillator ensembles" begin
@@ -94,20 +119,50 @@ end
     q₀ = lw.initial_condition(lw.μ̃, N_wave).q
     p₀ = lw.initial_condition(lw.μ̃, N_wave).p
 
-    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    # Broken, #151: default `f_abstol` below the round-off floor.
     hsol = integrate_quietly(
         lw.hodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint();
         broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
-    lsol = integrate_quietly(lw.lodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint())
+    lsol = integrate_quietly(
+        lw.lodeensemble(N_wave; parameters = param_vec), ImplicitMidpoint())
     @test length(hsol.s) == 2
     @test length(lsol.s) == 2
     @test hsol.s[2].q.d.parent ≉ hsol.s[1].q.d.parent
     @test lsol.s[2].q.d.parent ≉ lsol.s[1].q.d.parent
+    for k in eachindex(param_vec)
+        _, hsingle = integrate_capturing_messages(
+            lw.hodeproblem(N_wave; parameters = param_vec[k]), ImplicitMidpoint())
+        lsingle = integrate_quietly(
+            lw.lodeproblem(N_wave; parameters = param_vec[k]), ImplicitMidpoint())
+        @test hsol.s[k].q.d.parent ≈ hsingle.q.d.parent
+        @test hsol.s[k].p.d.parent ≈ hsingle.p.d.parent
+        @test lsol.s[k].q.d.parent ≈ lsingle.q.d.parent
+        @test lsol.s[k].p.d.parent ≈ lsingle.p.d.parent
+        @test hsol.s[k].q.d.parent ≈ lsol.s[k].q.d.parent
+        @test hsol.s[k].p.d.parent ≈ lsol.s[k].p.d.parent
+    end
 
-    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    q₀_vec = [q₀, q₀ .+ 0.01]
+    p₀_vec = [p₀, p₀]
+    # Broken, #151: default `f_abstol` below the round-off floor.
     hsol_ic = integrate_quietly(
-        lw.hodeensemble([q₀, q₀ .+ 0.01], [p₀, p₀]), ImplicitMidpoint();
+        lw.hodeensemble(q₀_vec, p₀_vec), ImplicitMidpoint();
         broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
+    lsol_ic = integrate_quietly(lw.lodeensemble(q₀_vec, p₀_vec), ImplicitMidpoint())
     @test length(hsol_ic.s) == 2
+    @test length(lsol_ic.s) == 2
     @test hsol_ic.s[2].q.d.parent ≉ hsol_ic.s[1].q.d.parent
+    @test lsol_ic.s[2].q.d.parent ≉ lsol_ic.s[1].q.d.parent
+    for k in eachindex(q₀_vec)
+        _, hsingle_ic = integrate_capturing_messages(
+            lw.hodeproblem(q₀_vec[k], p₀_vec[k]), ImplicitMidpoint())
+        lsingle_ic = integrate_quietly(
+            lw.lodeproblem(q₀_vec[k], p₀_vec[k]), ImplicitMidpoint())
+        @test hsol_ic.s[k].q.d.parent ≈ hsingle_ic.q.d.parent
+        @test hsol_ic.s[k].p.d.parent ≈ hsingle_ic.p.d.parent
+        @test lsol_ic.s[k].q.d.parent ≈ lsingle_ic.q.d.parent
+        @test lsol_ic.s[k].p.d.parent ≈ lsingle_ic.p.d.parent
+        @test hsol_ic.s[k].q.d.parent ≈ lsol_ic.s[k].q.d.parent
+        @test hsol_ic.s[k].p.d.parent ≈ lsol_ic.s[k].p.d.parent
+    end
 end

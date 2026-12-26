@@ -231,7 +231,7 @@ end
     M = 256
     timespan = (0.0, 0.25)
     timestep = 1 / 400
-    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    # Broken, #151: default `f_abstol` below the round-off floor.
     sol = integrate_quietly(hodeproblem(M; timespan = timespan, timestep = timestep),
         ImplicitMidpoint(); broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
     Ω = collect(LW.interior_domain(M))
@@ -246,7 +246,7 @@ end
     ics = [LW.initial_condition(μᵢ, N) for μᵢ in μs]
     ensemble = hodeensemble(N, [ic.q for ic in ics], [ic.p for ic in ics];
         parameters = [(μ = μᵢ,) for μᵢ in μs], timespan = (0.0, 0.1), timestep = 0.01)
-    # Broken, KI-9: default `f_abstol` below the round-off floor.
+    # Broken, #151: default `f_abstol` below the round-off floor.
     esol = integrate_quietly(ensemble, ImplicitMidpoint();
         broken = true) # JuliaGNI/GeometricIntegratorsBase.jl#88
     @test length(esol.s) == length(μs)
