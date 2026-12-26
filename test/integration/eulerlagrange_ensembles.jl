@@ -130,6 +130,7 @@ end
     @test hsol.s[2].q.d.parent ≉ hsol.s[1].q.d.parent
     @test lsol.s[2].q.d.parent ≉ lsol.s[1].q.d.parent
     for k in eachindex(param_vec)
+        # #151: discard known solver warnings (JuliaGNI/GeometricIntegratorsBase.jl#88).
         _, hsingle = integrate_capturing_messages(
             lw.hodeproblem(N_wave; parameters = param_vec[k]), ImplicitMidpoint())
         lsingle = integrate_quietly(
@@ -154,6 +155,7 @@ end
     @test hsol_ic.s[2].q.d.parent ≉ hsol_ic.s[1].q.d.parent
     @test lsol_ic.s[2].q.d.parent ≉ lsol_ic.s[1].q.d.parent
     for k in eachindex(q₀_vec)
+        # #151: discard known solver warnings (JuliaGNI/GeometricIntegratorsBase.jl#88).
         _, hsingle_ic = integrate_capturing_messages(
             lw.hodeproblem(q₀_vec[k], p₀_vec[k]), ImplicitMidpoint())
         lsingle_ic = integrate_quietly(
