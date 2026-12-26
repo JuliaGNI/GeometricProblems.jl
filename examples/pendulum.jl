@@ -10,12 +10,14 @@ const Δt = 0.1
 const tspan_short = (0.0, 50.0)
 const tspan_long = (0.0, 1000.0)
 
+const params = default_parameters()
+
 # Extract (t, q, p, h) arrays from an ODE solution where state = [angle, angular velocity]
 function ode_arrays(sol)
     t = sol.t
     q = [x[1] for x in sol.q]
     p = [x[2] for x in sol.q]
-    h = hamiltonian.(t, q, p)
+    h = hamiltonian.(t, q, p, Ref(params))
     return t, q, p, h
 end
 
@@ -24,7 +26,7 @@ function pode_arrays(sol)
     t = sol.t
     q = [x[1] for x in sol.q]
     p = [x[1] for x in sol.p]
-    h = hamiltonian.(t, q, p)
+    h = hamiltonian.(t, q, p, Ref(params))
     return t, q, p, h
 end
 
