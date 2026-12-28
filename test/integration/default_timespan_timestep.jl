@@ -42,9 +42,11 @@ const PROBLEM_MODULES = (
     :OuterSolarSystem,
     :Pendulum,
     :PerturbedPendulum,
+    :PerturbedPendulumTimeDependent,
     :PointVortices,
     :PointVorticesLinear,
     :RigidBody,
+    :SpringPendulum,
     :ThreeBody,
     :TodaLattice
 )

@@ -35,6 +35,8 @@ Pages = [
 "nonlinear_oscillators.md",
 "pendulum.md",
 "double_pendulum.md",
+"perturbed_pendulum_time_dependent.md",
+"spring_pendulum.md",
 "point_vortices.md",
 "inner_solar_system.md",
 "outer_solar_system.md",

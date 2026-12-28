@@ -31,11 +31,13 @@ makedocs(;
         "Massless Charged Particle" => "massless_charged_particle.md",
         "Mathematical Pendulum" => "pendulum.md",
         "Nonlinear Oscillators" => "nonlinear_oscillators.md",
+        "Perturbed Pendulum (time-dependent)" => "perturbed_pendulum_time_dependent.md",
         "Point Vortices" => "point_vortices.md",
         "Point Vortices (linear)" => "point_vortices_linear.md",
         "Inner Solar System" => "inner_solar_system.md",
         "Outer Solar System" => "outer_solar_system.md",
         "Rigid body" => "rigid_body.md",
+        "Spring Pendulum" => "spring_pendulum.md",
         "Three Body Problem" => "three_body_problem.md",
         "Toda Lattice" => "toda_lattice.md",
         "Initial conditions" => ["bump" => "initial_condition.md",]
