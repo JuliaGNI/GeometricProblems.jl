@@ -49,84 +49,97 @@ default_parameters(::Type{T} = Float64) where {T} = (
 )
 
 @doc raw"""
-    potential(q, parameters, N)
+    potential(q, parameters, N; periodic = true)
 
-The exponential nearest-neighbour interaction of the periodic Toda lattice on `N` points,
-
+The exponential nearest-neighbour interaction of the Toda lattice on `N` points.
+With `periodic = true` (the default), the chain wraps around:
 ```math
 V(q) = \alpha \sum_{n = 1}^{N} e^{q_n - q_{n+1}}, \qquad q_{N+1} \equiv q_1 .
 ```
+With `periodic = false` (open chain), the wrap-around bond ``e^{q_N - q_1}`` is omitted:
+```math
+V_{\mathrm{open}}(q) = \alpha \sum_{n = 1}^{N-1} e^{q_n - q_{n+1}} ,
+```
+which vanishes identically for ``N = 1``.
 
 Both the Hamiltonian and the Lagrangian take `N` as a trailing argument (as in `LinearWave`) rather
 than reading it from `parameters`: it fixes the number of degrees of freedom and the summation
 bounds, so it has to be a plain integer and cannot survive `symbolize`.
 """
-function potential(q, params, N)
-    params.α * sum(exp(q[n] - q[n % N + 1]) for n in 1:N)
+function potential(q, params, N; periodic::Bool = true)
+    if periodic
+        return params.α * sum(exp(q[n] - q[n % N + 1]) for n in 1:N)
+    elseif N <= 1
+        return zero(promote_type(eltype(q), typeof(params.α)))
+    else
+        return params.α * sum(exp(q[n] - q[n + 1]) for n in 1:(N - 1))
+    end
 end
 
 @doc raw"""
-    ∇V!(dV, q, parameters, N, scale = 1)
+    ∇V!(dV, q, parameters, N, scale = 1; periodic = true)
 
-`scale` times the gradient ``∂V/∂q`` of the periodic Toda [`potential`](@ref), written into `dV`.
+`scale` times the gradient ``∂V/∂q`` of the Toda [`potential`](@ref), written into `dV`.
 `scale = -1` gives the force ``-∂V/∂q`` directly, which is what the force functions want and saves
 the extra sweep over the output that negating afterwards would cost.
 
-Writing ``E_n = e^{q_n - q_{n+1}}`` with cyclic indices, ``q_j`` enters ``V = \alpha \sum_n E_n``
+Writing ``E_n = e^{q_n - q_{n+1}}`` for ``n = 1, \dots, N-1``, and setting ``E_0 = E_N = e^{q_N - q_1}``
+when `periodic = true` or ``E_0 = E_N = 0`` when `periodic = false`, ``q_j`` enters ``V = \alpha \sum_n E_n``
 with ``+1`` in the term ``n = j`` and with ``-1`` in the term ``n = j - 1``, so
 
 ```math
-\frac{∂V}{∂q_j} = \alpha \, (E_j - E_{j-1}), \qquad E_0 \equiv E_N .
+\frac{∂V}{∂q_j} = \alpha \, (E_j - E_{j-1}) .
 ```
 
-``E_N`` is both the last term and ``E_0``, so it is computed once, before anything is written, and
-kept in a scalar; the loop then carries ``E_{j-1}`` in a second scalar and writes ``∂V/∂q_j`` as it
-goes. So the kernel makes a single pass, allocates nothing, evaluates each exponential exactly once
-— the expensive part — and never reads an entry of `dV` back, which is what makes it safe even when
-`dV` aliases `q`.
+The boundary bond ``E_N`` is computed once, before anything is written, and kept in a scalar; the
+loop then carries ``E_{j-1}`` in a second scalar and writes ``∂V/∂q_j`` as it goes. So the kernel
+makes a single pass, allocates nothing, evaluates each exponential exactly once — the expensive
+part — and never reads an entry of `dV` back, which makes it safe even when `dV` aliases `q`.
 
 The one entry that has to be peeled off is the last, and that is also the only case analysis: the
 expression is otherwise correct for every ``N ≥ 1``. At ``N = 1`` the loop body never runs and
-``E_1 = e^0 = 1`` leaves ``∂V/∂q_1 = c \, (E_1 - E_1) = 0``, which is right, since ``V`` is then
-constant.
-
-The cyclic wrap-around is the one thing here that is easy to get wrong and that nothing else checks,
-so `test/toda_lattice_tests.jl` verifies this against a central finite difference of
-[`potential`](@ref), which shares no code with it, at several `N` including `N = 1` and `N = 2` — and
-at each of them with `dV` aliased onto `q`, which is the property the single pass buys.
+``∂V/∂q_1 = c \, (E_1 - E_1) = 0`` in both the periodic and open chains.
 """
-function ∇V!(dV, q, parameters, N, scale = 1)
+function ∇V!(dV, q, parameters, N, scale = 1; periodic::Bool = true)
     @unpack α = parameters
 
     c = scale * α
 
     @inbounds begin
-        # the periodic wrap-around term, which is both E_N and E₀, computed before the first write so
-        # that q[1] is still intact even if dV aliases q
-        Eₙ = exp(q[N] - q[1])
+        # Boundary bond Eₙ (= E₀): exp(q[N] - q[1]) for the periodic chain (computed before the
+        # first write so q[1] is still intact when dV aliases q), and zero for the open chain.
+        Eₙ = periodic ? exp(q[N] - q[1]) : zero(float(eltype(q)))
 
         # ∂V/∂q_j = α (E_j - E_{j-1}), carrying E_{j-1} in a scalar
-        Eₚ = Eₙ                         # E₀ ≡ E_N
+        Eₚ = Eₙ
         for j in 1:(N - 1)
             Eⱼ = exp(q[j] - q[j + 1])
             dV[j] = c * (Eⱼ - Eₚ)
             Eₚ = Eⱼ
         end
-        dV[N] = c * (Eₙ - Eₚ)           # Eₚ is E_{N-1} by now
+        dV[N] = c * (Eₙ - Eₚ)           # Eₚ is E_{N-1} by now (or E₀ at N = 1)
     end
     nothing
 end
 
-hamiltonian(t, q, p, params, N) = p ⋅ p / 2 + potential(q, params, N)
-lagrangian(t, q, q̇, params, N) = q̇ ⋅ q̇ / 2 - potential(q, params, N)
+function hamiltonian(t, q, p, params, N; periodic::Bool = true)
+    p ⋅ p / 2 + potential(q, params, N; periodic)
+end
+function lagrangian(t, q, q̇, params, N; periodic::Bool = true)
+    q̇ ⋅ q̇ / 2 - potential(q, params, N; periodic)
+end
 
 # GeometricEquations requires a HODE's `H` and a LODE's `l` to be callable as (t, q, p, params);
 # see `GeometricEquations.check_methods`. The state has exactly N components, so the lattice size can
 # be read off it and need not be closed over. `hamiltonian_system`/`lagrangian_system` keep calling
 # the five-argument methods, so that the summation bounds stay a plain integer, as `symbolize`
 # requires.
-hamiltonian(t, q, p, params) = hamiltonian(t, q, p, params, length(q))
-lagrangian(t, q, q̇, params) = lagrangian(t, q, q̇, params, length(q))
+function hamiltonian(t, q, p, params; periodic::Bool = true)
+    hamiltonian(t, q, p, params, length(q); periodic)
+end
+function lagrangian(t, q, q̇, params; periodic::Bool = true)
+    lagrangian(t, q, q̇, params, length(q); periodic)
+end
 
 const DEFAULT_TIMESTEP = 0.1
 const DEFAULT_TIMESPAN = (0.0, 120.0)
@@ -165,6 +178,20 @@ toda_lattice_v(v, t, q, p, params) = v̄(v, t, q, p, params)
 function toda_lattice_f(f, t, q, w, params)
     ∇V!(f, q, params, length(q), -1)
     nothing
+end
+
+# Open-chain (periodic = false) counterparts for the hand-written constructors.
+function toda_lattice_open_f(f, t, q, w, params)
+    ∇V!(f, q, params, length(q), -1; periodic = false)
+    nothing
+end
+
+function toda_lattice_open_hamiltonian(t, q, p, params)
+    hamiltonian(t, q, p, params, length(q); periodic = false)
+end
+
+function toda_lattice_open_lagrangian(t, q, q̇, params)
+    lagrangian(t, q, q̇, params, length(q); periodic = false)
 end
 
 # ϑ = ∂L/∂q̇ = q̇
@@ -222,36 +249,40 @@ end
 # -------------------------------------------------------------------------------------------------
 
 """
-    hamiltonian_system(N, parameters)
+    hamiltonian_system(N, parameters; periodic = true)
 
 The EulerLagrange `HamiltonianSystem` for the Toda lattice on `N` points, from which
-`hodeproblem(…; symbolic = true)` takes its `v`, `f` and `H`.
+`hodeproblem(…; symbolic = true)` takes its `v`, `f` and `H`. Set `periodic = false` for the open
+chain without the wrap-around bond.
 
 Far cheaper than [`lagrangian_system`](@ref) at every size, since a Hamiltonian system carries no
 two-form — 1.2 s at the default `Ñ = 200`, against a tenth of a millisecond for the hand-written
 route.
 """
-function hamiltonian_system(N::Int, parameters::NamedTuple)
+function hamiltonian_system(N::Int, parameters::NamedTuple; periodic::Bool = true)
     t, q, p = hamiltonian_variables(N)
     sparams = symbolize(parameters)
-    HamiltonianSystem(hamiltonian(t, q, p, sparams, N), t, q, p, sparams; nanmath = true)
+    HamiltonianSystem(
+        hamiltonian(t, q, p, sparams, N; periodic), t, q, p, sparams; nanmath = true)
 end
 
 """
-    lagrangian_system(N, parameters)
+    lagrangian_system(N, parameters; periodic = true)
 
 The EulerLagrange `LagrangianSystem` for the Toda lattice on `N` points, from which
-`lodeproblem(…; symbolic = true)` takes its `ϑ`, `f`, `g`, `ω` and `L`.
+`lodeproblem(…; symbolic = true)` takes its `ϑ`, `f`, `g`, `ω` and `L`. Set `periodic = false`
+for the open chain without the wrap-around bond.
 
 This is the expensive one: it builds the ``2N × 2N`` two-form by differentiating a dense matrix, so
 its cost grows as ``N^{2.4}`` and reaches 73 s at the default `Ñ = 200` — followed by another 82 s
 the first time the generated `ω` is evaluated. See the module docstring and
 `benchmark/toda_lattice.jl`.
 """
-function lagrangian_system(N::Int, parameters::NamedTuple)
+function lagrangian_system(N::Int, parameters::NamedTuple; periodic::Bool = true)
     t, x, v = lagrangian_variables(N)
     sparams = symbolize(parameters)
-    LagrangianSystem(lagrangian(t, x, v, sparams, N), t, x, v, sparams; nanmath = true)
+    LagrangianSystem(
+        lagrangian(t, x, v, sparams, N; periodic), t, x, v, sparams; nanmath = true)
 end
 
 # Build the symbolic system from a single parameter set, while a vector of parameter
@@ -289,7 +320,7 @@ function _check_components(N, x::AbstractVector{<:AbstractArray}, name)
 end
 
 """
-    hodeproblem(N, q₀, p₀; timespan, timestep, parameters, symbolic)
+    hodeproblem(N, q₀, p₀; timespan, timestep, parameters, symbolic, periodic)
 
 Hamiltonian problem for the Toda lattice on `N` points.
 
@@ -302,24 +333,28 @@ hodeproblem(
     timespan   = $(DEFAULT_TIMESPAN),
     timestep   = $(DEFAULT_TIMESTEP),
     parameters = $(default_parameters()),
-    symbolic   = false
+    symbolic   = false,
+    periodic   = true
 )
 ```
 
+Pass `periodic = false` for the open (non-periodic) Toda chain without the wrap-around bond.
 With `symbolic = true` the equations of motion are generated with EulerLagrange via
 [`hamiltonian_system`](@ref) instead of using the hand-written vector fields. The two agree to
 round-off; the symbolic route is kept for cross-checking and costs 1.2 s to build at `N = 200`.
 """
 function hodeproblem(N::Int = Ñ, q₀ = compute_initial_q(μ, N), p₀ = zero(q₀);
         timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP,
-        parameters = default_parameters(), symbolic = false)
+        parameters = default_parameters(), symbolic = false, periodic::Bool = true)
     _check_size(N, q₀, p₀)
     if symbolic
         HODEProblem(
-            hamiltonian_system(N, _parameters(parameters)), timespan, timestep, q₀, p₀;
-            parameters = parameters)
+            hamiltonian_system(N, _parameters(parameters); periodic),
+            timespan, timestep, q₀, p₀; parameters = parameters)
     else
-        HODEProblem(toda_lattice_v, toda_lattice_f, hamiltonian,
+        f_fn = periodic ? toda_lattice_f : toda_lattice_open_f
+        h_fn = periodic ? hamiltonian : toda_lattice_open_hamiltonian
+        HODEProblem(toda_lattice_v, f_fn, h_fn,
             timespan, timestep, q₀, p₀; parameters = parameters)
     end
 end
@@ -330,7 +365,7 @@ function hodeproblem(q₀, p₀; kwargs...)
 end
 
 """
-    hodeensemble(N, q₀, p₀; timespan, timestep, parameters, symbolic)
+    hodeensemble(N, q₀, p₀; timespan, timestep, parameters, symbolic, periodic)
 
 Hamiltonian ensemble for the Toda lattice (varying initial conditions and/or parameters).
 
@@ -339,14 +374,16 @@ vectors of samples.
 """
 function hodeensemble(N::Int = Ñ, q₀ = compute_initial_q(μ, N), p₀ = zero(q₀);
         timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP,
-        parameters = default_parameters(), symbolic = false)
+        parameters = default_parameters(), symbolic = false, periodic::Bool = true)
     _check_size(N, q₀, p₀)
     if symbolic
-        eqs = functions(hamiltonian_system(N, _parameters(parameters)))
+        eqs = functions(hamiltonian_system(N, _parameters(parameters); periodic))
         HODEEnsemble(
             eqs.v, eqs.f, eqs.H, timespan, timestep, q₀, p₀; parameters = parameters)
     else
-        HODEEnsemble(toda_lattice_v, toda_lattice_f, hamiltonian,
+        f_fn = periodic ? toda_lattice_f : toda_lattice_open_f
+        h_fn = periodic ? hamiltonian : toda_lattice_open_hamiltonian
+        HODEEnsemble(toda_lattice_v, f_fn, h_fn,
             timespan, timestep, q₀, p₀; parameters = parameters)
     end
 end
@@ -357,7 +394,7 @@ function hodeensemble(q₀, p₀; kwargs...)
 end
 
 """
-    lodeproblem(N, q₀, p₀; timespan, timestep, parameters, symbolic)
+    lodeproblem(N, q₀, p₀; timespan, timestep, parameters, symbolic, periodic)
 
 Lagrangian problem for the Toda lattice on `N` points.
 
@@ -370,10 +407,12 @@ lodeproblem(
     timespan   = $(DEFAULT_TIMESPAN),
     timestep   = $(DEFAULT_TIMESTEP),
     parameters = $(default_parameters()),
-    symbolic   = false
+    symbolic   = false,
+    periodic   = true
 )
 ```
 
+Pass `periodic = false` for the open (non-periodic) Toda chain without the wrap-around bond.
 With `symbolic = true` the equations of motion are generated with EulerLagrange via
 [`lagrangian_system`](@ref) instead of using the hand-written vector fields. The two agree to
 round-off, but the symbolic route takes 73 s to build at `N = 200`, and 155 s in all before the
@@ -381,14 +420,16 @@ first step — see the module docstring.
 """
 function lodeproblem(N::Int = Ñ, q₀ = compute_initial_q(μ, N), p₀ = zero(q₀);
         timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP,
-        parameters = default_parameters(), symbolic = false)
+        parameters = default_parameters(), symbolic = false, periodic::Bool = true)
     _check_size(N, q₀, p₀)
     if symbolic
         LODEProblem(
-            lagrangian_system(N, _parameters(parameters)), timespan, timestep, q₀, p₀;
-            v̄ = v̄, parameters = parameters)
+            lagrangian_system(N, _parameters(parameters); periodic),
+            timespan, timestep, q₀, p₀; v̄ = v̄, parameters = parameters)
     else
-        LODEProblem(toda_lattice_ϑ, toda_lattice_f, toda_lattice_g, ω!, lagrangian,
+        f_fn = periodic ? toda_lattice_f : toda_lattice_open_f
+        l_fn = periodic ? lagrangian : toda_lattice_open_lagrangian
+        LODEProblem(toda_lattice_ϑ, f_fn, toda_lattice_g, ω!, l_fn,
             timespan, timestep, q₀, p₀; v̄ = v̄, parameters = parameters)
     end
 end
@@ -399,7 +440,7 @@ function lodeproblem(q₀, p₀; kwargs...)
 end
 
 """
-    lodeensemble(N, q₀, p₀; timespan, timestep, parameters, symbolic)
+    lodeensemble(N, q₀, p₀; timespan, timestep, parameters, symbolic, periodic)
 
 Lagrangian ensemble for the Toda lattice (varying initial conditions and/or parameters).
 
@@ -408,14 +449,16 @@ vectors of samples.
 """
 function lodeensemble(N::Int = Ñ, q₀ = compute_initial_q(μ, N), p₀ = zero(q₀);
         timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP,
-        parameters = default_parameters(), symbolic = false)
+        parameters = default_parameters(), symbolic = false, periodic::Bool = true)
     _check_size(N, q₀, p₀)
     if symbolic
-        leqs = functions(lagrangian_system(N, _parameters(parameters)))
+        leqs = functions(lagrangian_system(N, _parameters(parameters); periodic))
         LODEEnsemble(leqs.ϑ, leqs.f, leqs.g, leqs.ω, leqs.L, timespan, timestep, q₀, p₀;
             v̄ = v̄, parameters = parameters)
     else
-        LODEEnsemble(toda_lattice_ϑ, toda_lattice_f, toda_lattice_g, ω!, lagrangian,
+        f_fn = periodic ? toda_lattice_f : toda_lattice_open_f
+        l_fn = periodic ? lagrangian : toda_lattice_open_lagrangian
+        LODEEnsemble(toda_lattice_ϑ, f_fn, toda_lattice_g, ω!, l_fn,
             timespan, timestep, q₀, p₀; v̄ = v̄, parameters = parameters)
     end
 end

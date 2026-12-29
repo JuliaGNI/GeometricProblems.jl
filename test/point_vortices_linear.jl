@@ -1,9 +1,17 @@
 using Test
+using GeometricEquations: HODEProblem, ODEProblem, PoissonODEProblem,
+                          functions, haspoisson, hasvectorfield, invariants,
+                          isconstantbracket, parameters
 using GeometricIntegrators
 using GeometricProblems.PointVorticesLinear
 using GeometricSolutions
+using LinearAlgebra: norm
 
-@testset "$(rpad("Point Vortices (linear)",80))" begin
+include("helpers/allocations.jl")
+
+const PVL = PointVorticesLinear
+
+@testset "$(rpad("Point Vortices (linear)", 80))" begin
     ode = odeproblem()
     iode = iodeproblem()
     ref = integrate(ode, Gauss(8))
@@ -18,4 +26,162 @@ using GeometricSolutions
     lode = lodeproblem_formal_lagrangian()
     sol = integrate(lode, MidpointProjection(VPRKGauss(2)))
     @test relative_maximum_error(sol.q, ref.q) < 1E-8
+end
+
+@testset "$(rpad("Point Vortices (linear): Poisson matrix & guards", 80))" begin
+    Γ = [2.5, -1.5, 0.8]
+    P = poisson_matrix(Γ)
+    @test size(P) == (6, 6)
+    @test P == -transpose(P)
+    for i in 1:3
+        @test P[2i - 1, 2i] ≈ -inv(Γ[i]) rtol = 8eps()
+        @test P[2i, 2i - 1] ≈ +inv(Γ[i]) rtol = 8eps()
+    end
+    @test count(!iszero, P) == 6
+
+    @test_throws r"^ArgumentError: point-vortex system requires at least 2 vortices" poisson_matrix([1.0])
+    @test_throws r"^ArgumentError: circulation Γ\[2\] must be finite and nonzero" poisson_matrix([
+        1.0, 0.0])
+    @test_throws r"^ArgumentError: circulation Γ\[1\] must be finite and nonzero" poisson_matrix([
+        NaN, 1.0])
+    @test_throws r"^ArgumentError: circulation Γ\[2\] must be finite and nonzero" poisson_matrix([
+        1.0, Inf])
+
+    @test_throws r"^ArgumentError: initial state q₀ has length 4, expected 6" poissonodeproblem(
+        zeros(4); parameters = (Γ = [1.0, 1.0, 1.0],))
+    @test_throws r"^ArgumentError: initial state q₀ has length 6, expected 4" odeproblem(zeros(6))
+    @test_throws r"^ArgumentError: Darboux initial states" hodeproblem(
+        zeros(2), zeros(2); parameters = (Γ = [1.0, 1.0, 1.0],))
+end
+
+@testset "$(rpad("Point Vortices (linear): Poisson & Darboux HODE equivalence", 80))" begin
+    # Test both the default 2-vortex setup and general 3-vortex setups (equal and mixed-sign Γ).
+    cases = (
+        ("default 2-vortex", PVL.q₀, PVL.default_parameters(), (PVL.γ₁, PVL.γ₂)),
+        ("3-vortex equal Γ",
+            [1.0, 0.0, -0.5, sqrt(3) / 2, -0.5, -sqrt(3) / 2],
+            (Γ = [1.0, 1.0, 1.0],),
+            [1.0, 1.0, 1.0]),
+        ("3-vortex mixed-sign Γ",
+            [0.8, 0.2, -0.6, 0.5, 0.1, -0.9],
+            (Γ = [2.0, -1.5, 1.2],),
+            [2.0, -1.5, 1.2])
+    )
+
+    for (label, z₀, pars, Γ) in cases
+        @testset "$label" begin
+            N = length(Γ)
+            Q₀ = [z₀[2i] for i in 1:N]
+            P₀ = [Γ[i] * z₀[2i - 1] for i in 1:N]
+
+            tspan = (0.0, 2.0)
+            dt = 0.01
+
+            oprob = odeproblem(z₀; timespan = tspan, timestep = dt, parameters = pars)
+            pprob = poissonodeproblem(z₀; timespan = tspan, timestep = dt, parameters = pars)
+            hprob = hodeproblem(Q₀, P₀; timespan = tspan, timestep = dt, parameters = pars)
+
+            @test oprob isa ODEProblem
+            @test pprob isa PoissonODEProblem
+            @test hprob isa HODEProblem
+            @test isconstantbracket(pprob) === true
+            @test haspoisson(pprob) === true
+            @test hasvectorfield(pprob) === true
+
+            # Check ∇H against central finite differences and v = P * ∇H.
+            g = zeros(2N)
+            PVL.dH(g, 0.0, z₀, pars)
+            δ = 1e-6
+            g_fd = zeros(2N)
+            for k in 1:(2N)
+                zp = copy(z₀)
+                zp[k] += δ
+                zm = copy(z₀)
+                zm[k] -= δ
+                g_fd[k] = (hamiltonian(0.0, zp, pars) - hamiltonian(0.0, zm, pars)) / (2δ)
+            end
+            @test g ≈ g_fd rtol=1e-6 atol=1e-8
+
+            v_ode = zeros(2N)
+            v_poisson_action = zeros(2N)
+            v_poisson = zeros(2N)
+            functions(oprob).v(v_ode, 0.0, z₀, pars)
+            functions(pprob).poisson(v_poisson_action, 0.0, z₀, g, pars)
+            functions(pprob).v(v_poisson, 0.0, z₀, pars)
+
+            @test v_ode ≈ v_poisson rtol = 8eps()
+            @test v_ode ≈ v_poisson_action rtol = 8eps()
+
+            # Darboux vector fields match ODE vector field: dQᵢ/dt = dyᵢ/dt, dPᵢ/dt = Γᵢ dxᵢ/dt.
+            v_can = zeros(N)
+            f_can = zeros(N)
+            functions(hprob).v(v_can, 0.0, Q₀, P₀, pars)
+            functions(hprob).f(f_can, 0.0, Q₀, P₀, pars)
+            for i in 1:N
+                @test v_can[i] ≈ v_ode[2i] rtol = 8eps()
+                @test f_can[i] ≈ Γ[i] * v_ode[2i - 1] rtol = 8eps()
+            end
+
+            # Canonical Hamiltonian and angular momentum match physical ones.
+            @test invariants(hprob)[:h](0.0, Q₀, P₀, pars) ≈ hamiltonian(0.0, z₀, pars) rtol = 8eps()
+            @test invariants(hprob)[:p](0.0, Q₀, P₀, pars) ≈ angular_momentum(0.0, z₀, pars) rtol = 8eps()
+
+            # Zero allocations for hot kernels (with positive control).
+            @test min_allocated(PVL.dH, g, 0.0, z₀, pars) == 0
+            @test min_allocated(PVL.point_vortices_v, v_ode, 0.0, z₀, pars) == 0
+            @test min_allocated(PVL.canonical_v, v_can, 0.0, Q₀, P₀, pars) == 0
+            @test min_allocated(PVL.canonical_f, f_can, 0.0, Q₀, P₀, pars) == 0
+            @test min_allocated(collect, z₀) > 0
+
+            # Integrate ODE, PoissonODE (converted to ODEProblem), and Darboux HODE.
+            osol = integrate(oprob, Gauss(2))
+            psol = integrate(convert(ODEProblem, pprob), Gauss(2))
+            hsol = integrate(hprob, Gauss(2))
+
+            @test osol.q[end] != z₀
+            @test relative_maximum_error(osol.q, psol.q) < 1e-13
+
+            # Compare Darboux trajectory (Q, P) back to physical coordinates (x, y).
+            max_coord_err = 0.0
+            for k in eachindex(osol.t)
+                for i in 1:N
+                    x_can = hsol.p[k][i] / Γ[i]
+                    y_can = hsol.q[k][i]
+                    max_coord_err = max(
+                        max_coord_err,
+                        abs(x_can - osol.q[k][2i - 1]),
+                        abs(y_can - osol.q[k][2i])
+                    )
+                end
+            end
+            @test max_coord_err < 1e-9
+
+            # Energy and angular momentum conservation across all three formulations.
+            # When H(0) == 0 (the default 2-vortex unit-separation state has log(1) == 0),
+            # relative error divides by zero, so assert absolute error instead.
+            H_p, ΔH_p = compute_invariant_error(psol.t, psol.q, pars, invariants(pprob)[:h])
+            _, ΔI_p = compute_invariant_error(psol.t, psol.q, pars, invariants(pprob)[:p])
+            if iszero(H_p[0])
+                @test maximum(h -> abs(h - H_p[0]), H_p) < 1e-12
+            else
+                @test maximum(abs, ΔH_p) < 1e-8
+            end
+            @test maximum(abs, ΔI_p) < 1e-12
+
+            H_h, ΔH_h = compute_invariant_error(
+                hsol.t, hsol.q, hsol.p, pars, invariants(hprob)[:h])
+            _, ΔI_h = compute_invariant_error(
+                hsol.t, hsol.q, hsol.p, pars, invariants(hprob)[:p])
+            if iszero(H_h[0])
+                @test maximum(h -> abs(h - H_h[0]), H_h) < 1e-12
+            else
+                @test maximum(abs, ΔH_h) < 1e-8
+            end
+            @test maximum(abs, ΔI_h) < 1e-12
+        end
+    end
+
+    # Default zero-argument constructors work without arguments.
+    @test poissonodeproblem() isa PoissonODEProblem
+    @test hodeproblem() isa HODEProblem
 end

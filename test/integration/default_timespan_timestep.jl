@@ -24,6 +24,7 @@ const PROBLEM_MODULES = (
     :DuffingOscillator,
     :HarmonicOscillator,
     :HenonHeilesPotential,
+    :KeplerProblem,
     :KuboOscillator,
     :LennardJonesOscillator,
     :LinearWave,
@@ -46,7 +47,8 @@ const PROBLEM_MODULES = (
     :PointVorticesLinear,
     :RigidBody,
     :ThreeBody,
-    :TodaLattice
+    :TodaLattice,
+    :UncoupledNonlinearOscillator
 )
 
 @testset "Default timespan/timestep constants ($name)" for name in PROBLEM_MODULES

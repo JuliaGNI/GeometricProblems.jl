@@ -38,6 +38,7 @@ makedocs(;
         "Rigid body" => "rigid_body.md",
         "Three Body Problem" => "three_body_problem.md",
         "Toda Lattice" => "toda_lattice.md",
+        "Uncoupled Nonlinear Oscillator" => "uncoupled_nonlinear_oscillator.md",
         "Initial conditions" => ["bump" => "initial_condition.md",]
     ]
 )

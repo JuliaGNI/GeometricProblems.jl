@@ -5,6 +5,7 @@ using GeometricProblems.TodaLattice
 using LinearAlgebra
 using Test
 
+include("helpers/allocations.jl")
 include("helpers/integrate_quietly.jl")
 
 const TL = TodaLattice
@@ -303,4 +304,131 @@ end
     @test lodeensemble(M; parameters = pv, symbolic = true) isa LODEEnsemble
     @test hodeensemble([qM, qM .+ 0.01], [pM, pM]; symbolic = true) isa HODEEnsemble
     @test lodeensemble([qM, qM .+ 0.01], [pM, pM]; symbolic = true) isa LODEEnsemble
+end
+
+@testset "$(rpad("Toda Lattice: open chain (periodic = false)", 80))" begin
+    open_params = (α = 1.35,)
+
+    function reference_open_∇V!(dV, q, p, K)
+        h = 1e-6
+        for i in eachindex(q)
+            qp = copy(q)
+            qp[i] += h
+            qm = copy(q)
+            qm[i] -= h
+            dV[i] = (TL.potential(qp, p, K; periodic = false) -
+                     TL.potential(qm, p, K; periodic = false)) / (2h)
+        end
+        nothing
+    end
+
+    for K in (1, 2, 4, 10)
+        qK = TL.compute_initial_q(μ, K) .+ 0.15 .* collect(1:K)
+        pK = K == 1 ? [0.25] : collect(range(-0.2, 0.3, length = K))
+
+        # Potential difference between periodic and open chains is exactly α exp(q[K] - q[1]).
+        V_per = TL.potential(qK, open_params, K; periodic = true)
+        V_open = TL.potential(qK, open_params, K; periodic = false)
+        @test V_per - V_open ≈ open_params.α * exp(qK[K] - qK[1]) rtol = 8eps()
+        if K == 1
+            @test iszero(V_open)
+        end
+
+        # 4-arg and 5-arg hamiltonian/lagrangian match for periodic = false.
+        @test hamiltonian(0.0, qK, pK, open_params; periodic = false) ≈
+              hamiltonian(0.0, qK, pK, open_params, K; periodic = false) rtol = 8eps()
+        @test lagrangian(0.0, qK, pK, open_params; periodic = false) ≈
+              lagrangian(0.0, qK, pK, open_params, K; periodic = false) rtol = 8eps()
+
+        # Gradient against central finite differences, scale = -1, aliasing safety, and zero allocations.
+        kernel = zeros(K)
+        reference = zeros(K)
+        TL.∇V!(kernel, qK, open_params, K; periodic = false)
+        reference_open_∇V!(reference, qK, open_params, K)
+        @test kernel ≈ reference rtol=1e-6 atol=1e-8
+        K == 1 ? (@test all(iszero, kernel)) : (@test any(!iszero, kernel))
+
+        negated = zeros(K)
+        TL.∇V!(negated, qK, open_params, K, -1; periodic = false)
+        @test negated ≈ -kernel rtol = 8eps()
+
+        aliased = copy(qK)
+        TL.∇V!(aliased, aliased, open_params, K; periodic = false)
+        @test aliased ≈ kernel rtol = 8eps()
+
+        @test min_allocated(TL.∇V!, kernel, qK, open_params, K, -1; periodic = false) == 0
+        @test min_allocated(collect, qK) > 0
+    end
+
+    # Symbolic vs hand-written agreement for periodic = false at N = 1, 2, 4.
+    # For N = 1 the open chain has zero potential (free particle, constant p), which triggers
+    # Hermite extrapolation's constant-history note, so use `integrate` there and verify the exact
+    # analytic trajectory q(t) = q₀ + p₀ t; use `integrate_quietly` for N = 2, 4.
+    for K in (1, 2, 4)
+        qK = TL.compute_initial_q(μ, K) .+ 0.1 .* collect(1:K)
+        pK = K == 1 ? [0.25] : collect(range(0.1, 0.4, length = K))
+
+        h_hand = hodeproblem(K, qK, pK;
+            timespan = (0.0, 0.5), timestep = 0.01, parameters = open_params, periodic = false)
+        h_sym = hodeproblem(K, qK, pK;
+            timespan = (0.0, 0.5), timestep = 0.01, parameters = open_params,
+            periodic = false, symbolic = true)
+        l_hand = lodeproblem(K, qK, pK;
+            timespan = (0.0, 0.5), timestep = 0.01, parameters = open_params, periodic = false)
+        l_sym = lodeproblem(K, qK, pK;
+            timespan = (0.0, 0.5), timestep = 0.01, parameters = open_params,
+            periodic = false, symbolic = true)
+
+        @test functions(h_hand).f === TL.toda_lattice_open_f
+        @test functions(h_hand).h === TL.toda_lattice_open_hamiltonian
+        @test functions(l_hand).f === TL.toda_lattice_open_f
+        @test functions(l_hand).l === TL.toda_lattice_open_lagrangian
+
+        run_int = K == 1 ? integrate : integrate_quietly
+        hs_hand = run_int(h_hand, ImplicitMidpoint())
+        hs_sym = run_int(h_sym, ImplicitMidpoint())
+        ls_hand = run_int(l_hand, ImplicitMidpoint())
+        ls_sym = run_int(l_sym, ImplicitMidpoint())
+
+        @test relative_maximum_error(hs_hand.q, hs_sym.q) < 1e-12
+        @test relative_maximum_error(hs_hand.q, ls_hand.q) < 1e-12
+        @test relative_maximum_error(ls_hand.q, ls_sym.q) < 1e-12
+        if K == 1
+            @test hs_hand.q[end] ≈ qK .+ 0.5 .* pK rtol = 8eps()
+            @test hs_hand.p[end] ≈ pK rtol = 8eps()
+        end
+
+        # Energy conservation for the open chain.
+        H₀ = hamiltonian(0.0, qK, pK, open_params; periodic = false)
+        max_ΔH = maximum(
+            abs(hamiltonian(hs_hand.t[k], hs_hand.q[k], hs_hand.p[k], open_params;
+                periodic = false) - H₀)
+        for k in eachindex(hs_hand.t)
+        )
+        @test max_ΔH < 1e-4
+    end
+
+    # Open chain evolves differently from periodic chain at N = 4, and ensembles work.
+    K = 4
+    q4 = TL.compute_initial_q(μ, K) .+ 0.2 .* collect(1:K)
+    p4 = zeros(K)
+    sol_per = integrate_quietly(
+        hodeproblem(K, q4, p4; timespan = (0.0, 1.0), timestep = 0.02, periodic = true),
+        ImplicitMidpoint())
+    sol_open = integrate_quietly(
+        hodeproblem(K, q4, p4; timespan = (0.0, 1.0), timestep = 0.02, periodic = false),
+        ImplicitMidpoint())
+    @test relative_maximum_error(sol_per.q, sol_open.q) > 1e-2
+
+    h_ens = hodeensemble(K, [q4, q4 .+ 0.1], [p4, p4];
+        timespan = (0.0, 0.2), timestep = 0.02, periodic = false)
+    l_ens = lodeensemble(K, [q4, q4 .+ 0.1], [p4, p4];
+        timespan = (0.0, 0.2), timestep = 0.02, periodic = false)
+    @test h_ens isa HODEEnsemble
+    @test l_ens isa LODEEnsemble
+    hs_ens = integrate_quietly(h_ens, ImplicitMidpoint())
+    ls_ens = integrate_quietly(l_ens, ImplicitMidpoint())
+    for (hs, ls) in zip(hs_ens, ls_ens)
+        @test relative_maximum_error(hs.q, ls.q) < 1e-12
+    end
 end

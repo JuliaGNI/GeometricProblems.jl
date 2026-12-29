@@ -39,7 +39,8 @@ Pages = [
 "inner_solar_system.md",
 "outer_solar_system.md",
 "rigid_body.md",
-"toda_lattice.md"
+"toda_lattice.md",
+"uncoupled_nonlinear_oscillator.md"
 ]
 Depth = 1
 ```
