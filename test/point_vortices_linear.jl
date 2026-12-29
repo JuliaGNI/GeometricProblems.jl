@@ -52,6 +52,14 @@ end
     @test_throws r"^ArgumentError: initial state q₀ has length 6, expected 4" odeproblem(zeros(6))
     @test_throws r"^ArgumentError: Darboux initial states" hodeproblem(
         zeros(2), zeros(2); parameters = (Γ = [1.0, 1.0, 1.0],))
+    @test_throws r"^ArgumentError: hamiltonian requires a vector of length 4 for 2 vortices" hamiltonian(
+        0.0, zeros(2), PVL.default_parameters())
+    @test_throws r"^ArgumentError: angular_momentum requires a vector of length 6 for 3 vortices" angular_momentum(
+        0.0, zeros(4), (Γ = [1.0, 1.0, 1.0],))
+    @test_throws r"^ArgumentError: dH requires a vector of length 4 for 2 vortices" PVL.dH(
+        zeros(4), 0.0, zeros(2), PVL.default_parameters())
+    @test_throws r"^ArgumentError: point_vortices_v requires a vector of length 4 for 2 vortices" PVL.point_vortices_v(
+        zeros(2), 0.0, zeros(4), PVL.default_parameters())
 end
 
 @testset "$(rpad("Point Vortices (linear): Poisson & Darboux HODE equivalence", 80))" begin

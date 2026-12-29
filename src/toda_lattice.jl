@@ -3,8 +3,8 @@ The Toda lattice is a model for a one-dimensional crystal named after its discov
 
 It is a prime example of a non-trivial completely integrable system.
 
-It is configured by the *number of points* ``N`` in the periodic lattice and by ``\alpha``, which
-adjusts the strength of the interactions in the lattice.
+It is configured by the *number of points* ``N`` in the lattice (periodic by default, or open with
+`periodic = false`) and by ``\alpha``, which adjusts the strength of the interactions in the lattice.
 
 Like the number of interior points of `LinearWave`, ``N`` fixes the *size* of the system: it sets
 the number of degrees of freedom and the summation bounds, so it cannot survive `symbolize` and
@@ -70,7 +70,7 @@ function potential(q, params, N; periodic::Bool = true)
     if periodic
         return params.α * sum(exp(q[n] - q[n % N + 1]) for n in 1:N)
     elseif N <= 1
-        return zero(promote_type(eltype(q), typeof(params.α)))
+        return zero(float(promote_type(eltype(q), typeof(params.α))))
     else
         return params.α * sum(exp(q[n] - q[n + 1]) for n in 1:(N - 1))
     end

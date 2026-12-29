@@ -14,7 +14,7 @@ equations of motion ``\dot{z} = P \nabla H(z)`` where ``P`` is block-diagonal wi
 blocks ``\begin{pmatrix} 0 & -1/\Gamma_i \\ 1/\Gamma_i & 0 \end{pmatrix}``.
 
 Explicit (`odeproblem`), Poisson (`poissonodeproblem`), canonical Darboux Hamiltonian
-(`hodeproblem`), implicit/variational (`iodeproblem`, `iodeproblem_dg`,
+(`hodeproblem`), and implicit/variational (`iodeproblem`, `iodeproblem_dg`,
 `lodeproblem_formal_lagrangian`) formulations are provided. Passing `parameters = NamedTuple()`
 (the default) selects the two-vortex reference configuration with circulations
 ``(\gamma_1, \gamma_2) = (4.0, 2.0)``; passing `parameters = (Γ = [...],)` selects an arbitrary
@@ -88,9 +88,19 @@ function poisson_matrix(Γ)
     return P
 end
 
+@noinline function _throw_length_mismatch(fname::AbstractString, got::Int, expected::Int, N::Int)
+    throw(ArgumentError("$fname requires a vector of length $expected for $N vortices, got $got"))
+end
+
+@inline function _check_length(x, expected::Int, N::Int, fname::AbstractString)
+    length(x) == expected || _throw_length_mismatch(fname, length(x), expected, N)
+    nothing
+end
+
 function hamiltonian(t, q, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(q, 2N, N, "hamiltonian")
     T = promote_type(float(eltype(q)), _circ_eltype(Γ))
     s = zero(T)
     @inbounds for i in 1:(N - 1)
@@ -118,6 +128,7 @@ hamiltonian(t, q, p, params) = hamiltonian(t, q, params)
 function angular_momentum(t, q, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(q, 2N, N, "angular_momentum")
     T = promote_type(float(eltype(q)), _circ_eltype(Γ))
     s = zero(T)
     @inbounds for i in 1:N
@@ -200,6 +211,8 @@ dHd4(t, q) = - γ₁ * γ₂ * (q[2] - q[4]) / ((q[1] - q[3])^2 + (q[2] - q[4])^
 function dH(g, t, q, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(g, 2N, N, "dH")
+    _check_length(q, 2N, N, "dH")
     fill!(g, zero(eltype(g)))
     @inbounds for i in 1:(N - 1)
         Γᵢ = Γ[i]
@@ -223,6 +236,8 @@ end
 function point_vortices_v(v, t, q, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(v, 2N, N, "point_vortices_v")
+    _check_length(q, 2N, N, "point_vortices_v")
     fill!(v, zero(eltype(v)))
     @inbounds for i in 1:(N - 1)
         Γᵢ = Γ[i]
@@ -283,6 +298,8 @@ end
 function canonical_hamiltonian(t, Q, P, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(Q, N, N, "canonical_hamiltonian")
+    _check_length(P, N, N, "canonical_hamiltonian")
     T = promote_type(float(eltype(Q)), float(eltype(P)), _circ_eltype(Γ))
     s = zero(T)
     @inbounds for i in 1:(N - 1)
@@ -301,6 +318,8 @@ end
 function canonical_angular_momentum(t, Q, P, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(Q, N, N, "canonical_angular_momentum")
+    _check_length(P, N, N, "canonical_angular_momentum")
     T = promote_type(float(eltype(Q)), float(eltype(P)), _circ_eltype(Γ))
     s = zero(T)
     @inbounds for i in 1:N
@@ -313,6 +332,9 @@ end
 function canonical_v(v, t, Q, P, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(v, N, N, "canonical_v")
+    _check_length(Q, N, N, "canonical_v")
+    _check_length(P, N, N, "canonical_v")
     fill!(v, zero(eltype(v)))
     @inbounds for i in 1:(N - 1)
         Γᵢ = Γ[i]
@@ -333,6 +355,9 @@ end
 function canonical_f(f, t, Q, P, params)
     Γ = _circulations(params)
     N = length(Γ)
+    _check_length(f, N, N, "canonical_f")
+    _check_length(Q, N, N, "canonical_f")
+    _check_length(P, N, N, "canonical_f")
     fill!(f, zero(eltype(f)))
     @inbounds for i in 1:(N - 1)
         Γᵢ = Γ[i]
