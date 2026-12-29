@@ -10,6 +10,7 @@ if "core" in GROUPS
     @safetestset "Bump initial condition: test derivative." include("bump_initial_condition.jl")
     @safetestset "ABC Flow" include("abc_flow.jl")
     @safetestset "Coupled Harmonic Oscillator" include("coupled_harmonic_oscillator.jl")
+    @safetestset "Damped Nonlinear Oscillator" include("damped_nonlinear_oscillator.jl")
     @safetestset "Double Pendulum" include("double_pendulum.jl")
     @safetestset "Guiding Center 4d" include("guiding_center_4d.jl")
     @safetestset "Guiding Center 4d (Boozer)" include("guiding_center_4d_boozer.jl")
