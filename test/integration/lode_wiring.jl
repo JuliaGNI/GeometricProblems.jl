@@ -2,9 +2,11 @@ using GeometricEquations
 using GeometricEquations: functions, parameters
 using Test
 
+import GeometricProblems.FermiPastaUlam as fpu
 import GeometricProblems.GuidingCenter4d as gc4
 import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.HarmonicOscillator as ho
+import GeometricProblems.InnerSolarSystem as iss
 import GeometricProblems.KeplerProblem as kp
 import GeometricProblems.LinearWave as lw
 import GeometricProblems.LotkaVolterra2d as lv2
@@ -65,6 +67,7 @@ const toda_q = toda.compute_initial_q(toda.μ, TODA_N)
 const toda_v = zero(toda_q) .+ 0.1
 
 const LODE_PROBLEMS = (
+    ("FermiPastaUlam.lodeproblem", fpu.lodeproblem(), 6, true, (fpu.q₀, fpu.p₀)),
     ("GuidingCenter4d.lodeproblem", gc4.lodeproblem(),
         4, false, (gc4.q₀, [0.1, -0.2, 0.05, 0.3])),
     ("GuidingCenter4d.ldaeproblem", gc4.ldaeproblem(),
@@ -77,6 +80,11 @@ const LODE_PROBLEMS = (
     ("HarmonicOscillator.ldaeproblem", ho.ldaeproblem(), 1, true, ([0.7], [0.3])),
     ("HarmonicOscillator.degenerate_lodeproblem",
         ho.degenerate_lodeproblem(), 2, false, ([0.7, 0.3], [0.3, -0.2])),
+    ("InnerSolarSystem.lodeproblem", iss.lodeproblem(),
+        15, true,
+        (iss.q₀,
+            [iss.p₀[3i - 2 + k] / iss.default_parameters().m[i]
+             for i in 1:iss.N_BODIES for k in 0:2])),
     ("KeplerProblem.lodeproblem (2D)", kp.lodeproblem(), 2, true, (kp.q₀, kp.p₀)),
     ("KeplerProblem.lodeproblem (3D)",
         kp.lodeproblem([0.5, 0.2, -0.3], [-0.3, 1.4, 0.6]),

@@ -19,6 +19,7 @@ using GeometricEquations: timespan, timestep
 # a module missing from it is a module in which the shadowing of #83/#82 could silently return.
 const PROBLEM_MODULES = (
     :ABCFlow,
+    :ChaplyginSleigh,
     :CoupledHarmonicOscillator,
     :CylinderWake,
     :DampedCubicOscillator,
@@ -26,10 +27,13 @@ const PROBLEM_MODULES = (
     :DampedNonlinearOscillator,
     :DoublePendulum,
     :DuffingOscillator,
+    :FermiPastaUlam,
     :HarmonicOscillator,
+    :HeavyTop,
     :HenonHeilesPotential,
     :HopfNormalForm,
     :HyperbolicSystem,
+    :InnerSolarSystem,
     :KeplerProblem,
     :KuboOscillator,
     :LennardJonesOscillator,

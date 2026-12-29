@@ -1,14 +1,42 @@
-# Hénon-Heiles System
+# Hénon–Heiles System
 
-The Hénon-Heiles system is a two-degree-of-freedom Hamiltonian system, originally introduced as a
-model for stellar motion, with Hamiltonian
-```math
-H(q, p) = \frac{1}{2} \big( p_1^2 + p_2^2 \big) + \frac{1}{2} \big( q_1^2 + q_2^2 \big)
-          + q_1^2 q_2 - \frac{1}{3} q_2^3 .
+```@docs
+GeometricProblems.HenonHeilesPotential
 ```
-It is a standard example of a system that transitions from regular to chaotic motion as the energy
-is increased.
 
-!!! note "Not yet implemented"
-    This system is documented for completeness but is **not yet provided** as a problem type in
-    `GeometricProblems.jl`.
+## Example
+
+Integrating the default `hodeproblem()` with `ImplicitMidpoint()` traces a bounded orbit in the
+``(q_1, q_2)`` configuration plane and keeps the Hamiltonian error bounded:
+
+```@example henon_heiles
+using GeometricProblems.HenonHeilesPotential
+using GeometricEquations: parameters
+using GeometricIntegrators: ImplicitMidpoint, integrate
+using GeometricSolutions: compute_invariant_error
+using CairoMakie
+
+prob = hodeproblem(; timespan = (0.0, 100.0), timestep = 0.05)
+sol = integrate(prob, ImplicitMidpoint())
+pars = parameters(prob)
+_, ΔH = compute_invariant_error(sol.t, sol.q, sol.p, pars, hamiltonian)
+
+fig = Figure(size = (900, 360))
+
+ax1 = Axis(fig[1, 1]; xlabel = "q₁", ylabel = "q₂", aspect = DataAspect(),
+    title = "Hénon–Heiles orbit")
+lines!(ax1, [q[1] for q in sol.q], [q[2] for q in sol.q])
+
+ax2 = Axis(fig[1, 2]; xlabel = "t", ylabel = "relative error",
+    title = "Energy error ΔH / H₀")
+lines!(ax2, collect(sol.t), collect(ΔH))
+
+fig
+```
+
+## Library Functions
+
+```@autodocs
+Modules = [GeometricProblems.HenonHeilesPotential]
+Order   = [:constant, :type, :macro, :function]
+```
