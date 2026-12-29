@@ -29,6 +29,8 @@ import GeometricProblems.MathewsLakshmananOscillator as ml
 import GeometricProblems.MorseOscillator as morse
 import GeometricProblems.OuterSolarSystem as oss
 import GeometricProblems.PerturbedPendulum as pp
+import GeometricProblems.PerturbedPendulumTimeDependent as ppt
+import GeometricProblems.SpringPendulum as spring
 import GeometricProblems.ThreeBody as tb
 import GeometricProblems.TodaLattice as toda
 
@@ -120,6 +122,17 @@ const PROBLEMS = Any[
         pp.default_parameters(), [0.5], [0.3]),
     ("PerturbedPendulum", :ham, 1, build_hamiltonian(pp, 1, pp.default_parameters()),
         pp.default_parameters(), [0.5], [0.3]),
+    ("PerturbedPend. (time-dep.)", :lag, 1,
+        build_lagrangian(ppt, 1, ppt.default_parameters()),
+        ppt.default_parameters(), [0.5], [0.3]),
+    ("PerturbedPend. (time-dep.)", :ham, 1,
+        build_hamiltonian(ppt, 1, ppt.default_parameters()),
+        ppt.default_parameters(), [0.5], [0.3]),
+    ("SpringPendulum", :lag, 2, build_lagrangian(spring, 2, spring.default_parameters()),
+        spring.default_parameters(), [0.6, 0.9], [0.3, -0.2]),
+    ("SpringPendulum", :ham, 2,
+        build_hamiltonian(spring, 2, spring.default_parameters()),
+        spring.default_parameters(), [0.6, 0.9], [0.3, -0.2]),
     ("ThreeBody", :lag, 6, build_lagrangian(tb, 6, tb.default_parameters()),
         tb.default_parameters(), tb.initial_condition.q, tb.initial_condition.p),
     ("ThreeBody", :ham, 6, build_hamiltonian(tb, 6, tb.default_parameters()),
