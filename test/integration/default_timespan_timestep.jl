@@ -20,6 +20,7 @@ using GeometricEquations: timespan, timestep
 const PROBLEM_MODULES = (
     :ABCFlow,
     :CoupledHarmonicOscillator,
+    :DampedNonlinearOscillator,
     :DoublePendulum,
     :DuffingOscillator,
     :HarmonicOscillator,

@@ -8,6 +8,7 @@ include("bump_initial_condition.jl")
 include("diagnostics.jl")
 
 include("abc_flow.jl")
+include("damped_nonlinear_oscillator.jl")
 include("double_pendulum.jl")
 include("duffing_oscillator.jl")
 include("guiding_center_4d.jl")

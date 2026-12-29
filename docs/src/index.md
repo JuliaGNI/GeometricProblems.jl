@@ -24,6 +24,7 @@ Pages = [
 "diagnostics.md",
 "abc_flow.md",
 "coupled_harmonic_oscillator.md",
+"damped_nonlinear_oscillator.md",
 "henon_heiles.md",
 "kepler_problem.md",
 "lorenz_attractor.md",

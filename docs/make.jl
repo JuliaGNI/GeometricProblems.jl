@@ -17,6 +17,7 @@ makedocs(;
         "Diagnostics" => "diagnostics.md",
         "ABC Flow" => "abc_flow.md",
         "Coupled Harmonic Oscillator" => "coupled_harmonic_oscillator.md",
+        "Damped Nonlinear Oscillator" => "damped_nonlinear_oscillator.md",
         "Double Pendulum" => "double_pendulum.md",
         "Guiding-Centre Dynamics in 4d" => "guiding_center_4d.md",
         "Harmonic Oscillator" => "harmonic_oscillator.md",
