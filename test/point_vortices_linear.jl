@@ -216,4 +216,63 @@ end
     # Default zero-argument constructors work without arguments.
     @test poissonodeproblem() isa PoissonODEProblem
     @test hodeproblem() isa HODEProblem
+
+    # Narrow integer circulations must not overflow when forming Γᵢ * Γⱼ.
+    @testset "Narrow-integer circulation promotion" begin
+        z_int = [0.0, 2.0, 0.0, 0.0]
+        Q_int = [z_int[2], z_int[4]]
+        P_int = [16.0 * z_int[1], 16.0 * z_int[3]]
+        pars_i8 = (Γ = Int8[16, 16],)
+        pars_f64 = (Γ = [16.0, 16.0],)
+
+        @test hamiltonian(0.0, z_int, pars_i8) ≈ hamiltonian(0.0, z_int, pars_f64) rtol = 8eps()
+        @test !iszero(hamiltonian(0.0, z_int, pars_i8))
+        @test PVL.canonical_hamiltonian(0.0, Q_int, P_int, pars_i8) ≈
+              PVL.canonical_hamiltonian(0.0, Q_int, P_int, pars_f64) rtol = 8eps()
+
+        g_i8, g_f64 = zeros(4), zeros(4)
+        PVL.dH(g_i8, 0.0, z_int, pars_i8)
+        PVL.dH(g_f64, 0.0, z_int, pars_f64)
+        @test g_i8 ≈ g_f64 rtol = 8eps()
+        @test norm(g_i8) > 0
+
+        v_i8, v_f64 = zeros(4), zeros(4)
+        PVL.point_vortices_v(v_i8, 0.0, z_int, pars_i8)
+        PVL.point_vortices_v(v_f64, 0.0, z_int, pars_f64)
+        @test v_i8 ≈ v_f64 rtol = 8eps()
+
+        vc_i8, vc_f64 = zeros(2), zeros(2)
+        fc_i8, fc_f64 = zeros(2), zeros(2)
+        PVL.canonical_v(vc_i8, 0.0, Q_int, P_int, pars_i8)
+        PVL.canonical_v(vc_f64, 0.0, Q_int, P_int, pars_f64)
+        PVL.canonical_f(fc_i8, 0.0, Q_int, P_int, pars_i8)
+        PVL.canonical_f(fc_f64, 0.0, Q_int, P_int, pars_f64)
+        @test vc_i8 ≈ vc_f64 rtol = 8eps()
+        @test fc_i8 ≈ fc_f64 rtol = 8eps()
+        @test norm(fc_i8) > 0
+    end
+
+    # `poissonodeproblem` snapshots and freezes `parameters.Γ` so the constant matrix `P`
+    # and the circulation-dependent callbacks stay consistent if the caller mutates `Γ`.
+    @testset "Frozen circulations in poissonodeproblem" begin
+        Γ_mut = [2.0, 3.0]
+        z_test = [1.0, 0.0, 0.0, 0.0]
+        pprob = poissonodeproblem(
+            z_test; timespan = (0.0, 0.1), timestep = 0.01, parameters = (Γ = Γ_mut,))
+        Γ_mut[1] = 4.0
+
+        stored = parameters(pprob)
+        @test stored.Γ == [2.0, 3.0]
+        @test_throws r"^CanonicalIndexError: setindex! not defined for " stored.Γ[1] = 4.0
+
+        g = zeros(4)
+        v_direct = zeros(4)
+        v_bracket = zeros(4)
+        PVL.dH(g, 0.0, z_test, stored)
+        functions(pprob).v(v_direct, 0.0, z_test, stored)
+        functions(pprob).poisson(v_bracket, 0.0, z_test, g, stored)
+        @test v_direct ≈ v_bracket rtol = 8eps()
+        @test min_allocated(PVL.dH, g, 0.0, z_test, stored) == 0
+        @test min_allocated(PVL.point_vortices_v, v_direct, 0.0, z_test, stored) == 0
+    end
 end

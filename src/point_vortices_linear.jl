@@ -57,6 +57,25 @@ _circulations(::Any) = (γ₁, γ₂)
 _circ_eltype(Γ::AbstractVector) = float(eltype(Γ))
 _circ_eltype(Γ::Tuple) = float(promote_type(map(typeof, Γ)...))
 
+# Immutable snapshot wrapper so `poissonodeproblem` keeps its constant matrix `P`
+# consistent with `parameters.Γ` even if the caller later mutates the input vector.
+struct _FrozenCirculations{T, V <: AbstractVector{T}} <: AbstractVector{T}
+    data::V
+end
+Base.size(c::_FrozenCirculations) = size(c.data)
+Base.IndexStyle(::Type{_FrozenCirculations{T, V}}) where {T, V} = IndexStyle(V)
+Base.@propagate_inbounds Base.getindex(c::_FrozenCirculations, i::Int) = c.data[i]
+
+_freeze_circulations(Γ::Tuple) = Γ
+_freeze_circulations(Γ::_FrozenCirculations) = Γ
+_freeze_circulations(Γ::AbstractVector) = _FrozenCirculations(collect(Γ))
+
+function _freeze_parameters(parameters::NamedTuple)
+    haskey(parameters, :Γ) ? merge(parameters, (Γ = _freeze_circulations(parameters.Γ),)) :
+    parameters
+end
+_freeze_parameters(parameters) = parameters
+
 function _validate_circulations(Γ)
     N = length(Γ)
     N >= 2 ||
@@ -101,16 +120,17 @@ function hamiltonian(t, q, params)
     Γ = _circulations(params)
     N = length(Γ)
     _check_length(q, 2N, N, "hamiltonian")
-    T = promote_type(float(eltype(q)), _circ_eltype(Γ))
+    Tc = _circ_eltype(Γ)
+    T = promote_type(float(eltype(q)), Tc)
     s = zero(T)
     @inbounds for i in 1:(N - 1)
-        Γᵢ = Γ[i]
+        Γᵢ = Tc(Γ[i])
         xᵢ = q[2i - 1]
         yᵢ = q[2i]
         for j in (i + 1):N
             Δx = xᵢ - q[2j - 1]
             Δy = yᵢ - q[2j]
-            s += Γᵢ * Γ[j] * log(Δx^2 + Δy^2)
+            s += Γᵢ * Tc(Γ[j]) * log(Δx^2 + Δy^2)
         end
     end
     return s / 4 / π
@@ -225,15 +245,16 @@ function dH(g, t, q, params)
     N = length(Γ)
     _check_length(g, 2N, N, "dH")
     _check_length(q, 2N, N, "dH")
+    Tc = _circ_eltype(Γ)
     fill!(g, zero(eltype(g)))
     @inbounds for i in 1:(N - 1)
-        Γᵢ = Γ[i]
+        Γᵢ = Tc(Γ[i])
         xᵢ = q[2i - 1]
         yᵢ = q[2i]
         for j in (i + 1):N
             Δx = xᵢ - q[2j - 1]
             Δy = yᵢ - q[2j]
-            c = Γᵢ * Γ[j] / (Δx^2 + Δy^2) / 2 / π
+            c = Γᵢ * Tc(Γ[j]) / (Δx^2 + Δy^2) / 2 / π
             cx = c * Δx
             cy = c * Δy
             g[2i - 1] += cx
@@ -301,9 +322,11 @@ function poissonodeproblem(q₀ = q₀; timespan = DEFAULT_TIMESPAN,
     N = _validate_circulations(Γ)
     length(q₀) == 2N ||
         throw(ArgumentError("initial state q₀ has length $(length(q₀)), expected $(2N) for $N vortices"))
-    P = poisson_matrix(Γ)
+    frozen_parameters = _freeze_parameters(parameters)
+    P = poisson_matrix(_circulations(frozen_parameters))
     PoissonODEProblem(P, hamiltonian, timespan, timestep, q₀;
-        ∇H = dH, v = point_vortices_v, invariants = INVARIANTS, parameters = parameters)
+        ∇H = dH, v = point_vortices_v, invariants = INVARIANTS,
+        parameters = frozen_parameters)
 end
 
 # Canonical Darboux coordinates Qᵢ = yᵢ, Pᵢ = Γᵢ xᵢ (valid for any nonzero signs of Γᵢ).
@@ -312,16 +335,18 @@ function canonical_hamiltonian(t, Q, P, params)
     N = length(Γ)
     _check_length(Q, N, N, "canonical_hamiltonian")
     _check_length(P, N, N, "canonical_hamiltonian")
-    T = promote_type(float(eltype(Q)), float(eltype(P)), _circ_eltype(Γ))
+    Tc = _circ_eltype(Γ)
+    T = promote_type(float(eltype(Q)), float(eltype(P)), Tc)
     s = zero(T)
     @inbounds for i in 1:(N - 1)
-        Γᵢ = Γ[i]
+        Γᵢ = Tc(Γ[i])
         xᵢ = P[i] / Γᵢ
         yᵢ = Q[i]
         for j in (i + 1):N
-            Δx = xᵢ - P[j] / Γ[j]
+            Γⱼ = Tc(Γ[j])
+            Δx = xᵢ - P[j] / Γⱼ
             Δy = yᵢ - Q[j]
-            s += Γᵢ * Γ[j] * log(Δx^2 + Δy^2)
+            s += Γᵢ * Γⱼ * log(Δx^2 + Δy^2)
         end
     end
     return s / 4 / π
@@ -370,13 +395,14 @@ function canonical_f(f, t, Q, P, params)
     _check_length(f, N, N, "canonical_f")
     _check_length(Q, N, N, "canonical_f")
     _check_length(P, N, N, "canonical_f")
+    Tc = _circ_eltype(Γ)
     fill!(f, zero(eltype(f)))
     @inbounds for i in 1:(N - 1)
-        Γᵢ = Γ[i]
+        Γᵢ = Tc(Γ[i])
         xᵢ = P[i] / Γᵢ
         yᵢ = Q[i]
         for j in (i + 1):N
-            Γⱼ = Γ[j]
+            Γⱼ = Tc(Γ[j])
             Δx = xᵢ - P[j] / Γⱼ
             Δy = yᵢ - Q[j]
             c = Γᵢ * Γⱼ * Δy / (Δx^2 + Δy^2) / 2 / π

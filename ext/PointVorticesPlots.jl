@@ -16,9 +16,16 @@ function _energy_error(sol, equ)
     compute_invariant_error(sol.t, sol.q, parameters(equ), invariants(equ)[:h])[2]
 end
 
-# Both vortices live in the same plane, so the state (q₁, q₂, q₃, q₄) is read as the two
-# positions (q₁, q₂) and (q₃, q₄). `_vortex(sol, idx, k)` returns the x/y coordinate pair of
-# vortex `k`.
+# All vortices live in the same plane, so a state (x₁, y₁, …, xₙ, yₙ) has 2N components.
+# `_nvortices(sol)` validates the state length and returns N; `_vortex(sol, idx, k)` returns
+# the x/y coordinate pair of vortex `k`.
+function _nvortices(sol)
+    nstate = length(sol.q[firstindex(sol.q)])
+    (iseven(nstate) && nstate >= 4) ||
+        throw(ArgumentError("expected an even point-vortex state length >= 4, got $nstate"))
+    return nstate ÷ 2
+end
+
 function _vortex(sol, idx, k)
     i = 2k - 1
     ([sol.q[j][i] for j in idx], [sol.q[j][i + 1] for j in idx])
@@ -29,6 +36,7 @@ end
 # `PointVortices` model and the linearised `PointVorticesLinear` one.
 
 function _plot_phase_portrait(sol; nplot = 1, nt = :auto, latex = true)
+    nvortices = _nvortices(sol)
     idx = _indices(sol, nplot, nt)
     fig = Figure(size = (400, 400))
     ax = Axis(fig[1, 1];
@@ -36,15 +44,16 @@ function _plot_phase_portrait(sol; nplot = 1, nt = :auto, latex = true)
         xlabel = latex ? L"x" : "x",
         ylabel = latex ? L"y" : "y"
     )
-    for k in 1:2
+    for k in 1:nvortices
         x, y = _vortex(sol, idx, k)
-        lines!(ax, x, y; label = latex ? L"\gamma_%$k" : "γ" * string(k))
+        lines!(ax, x, y; label = latex ? L"\gamma_{%$k}" : "γ" * string(k))
     end
     axislegend(ax)
     return fig
 end
 
 function _plot_solution(sol, equ; nplot = 1, nt = :auto, latex = true)
+    nvortices = _nvortices(sol)
     idx = _indices(sol, nplot, nt)
     ts = [sol.t[j] for j in idx]
     ΔH = _energy_error(sol, equ)
@@ -56,7 +65,7 @@ function _plot_solution(sol, equ; nplot = 1, nt = :auto, latex = true)
         xlabel = latex ? L"x" : "x",
         ylabel = latex ? L"y" : "y"
     )
-    for k in 1:2
+    for k in 1:nvortices
         x, y = _vortex(sol, idx, k)
         lines!(ax_phase, x, y)
     end
@@ -72,20 +81,25 @@ function _plot_solution(sol, equ; nplot = 1, nt = :auto, latex = true)
 end
 
 function _plot_traces(sol, equ; nplot = 1, nt = :auto, latex = true)
+    nvortices = _nvortices(sol)
+    nstate = 2 * nvortices
     idx = _indices(sol, nplot, nt)
     ts = [sol.t[j] for j in idx]
     ΔH = _energy_error(sol, equ)
 
-    # (x, y) of the first vortex, then of the second one.
-    ylabels = latex ? (L"x_1", L"y_1", L"x_2", L"y_2") : ("x₁", "y₁", "x₂", "y₂")
-
-    fig = Figure(size = (800, 1000))
-    for i in 1:4
-        ax = Axis(fig[i, 1]; ylabel = ylabels[i], xticklabelsvisible = false)
+    fig = Figure(size = (800, 200 * (nstate + 1)))
+    for i in 1:nstate
+        k = (i + 1) ÷ 2
+        ylabel = if latex
+            isodd(i) ? L"x_{%$k}" : L"y_{%$k}"
+        else
+            (isodd(i) ? "x" : "y") * string(k)
+        end
+        ax = Axis(fig[i, 1]; ylabel = ylabel, xticklabelsvisible = false)
         lines!(ax, ts, [sol.q[j][i] for j in idx])
         xlims!(ax, ts[begin], ts[end])
     end
-    ax_energy = Axis(fig[5, 1];
+    ax_energy = Axis(fig[nstate + 1, 1];
         xlabel = latex ? L"t" : "t",
         ylabel = latex ? L"[H(t) - H(0)] / H(0)" : "[H(t) - H(0)] / H(0)"
     )
