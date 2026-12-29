@@ -44,7 +44,7 @@ const q₀ = [0.5]
 const p₀ = [0.0]
 
 function default_parameters(::Type{T} = Float64) where {T}
-    (ω = T(0.5), ϵ = T(0.5), ϕ = T(π / 3), Ω = one(T))
+    (ω = T(0.5), ϵ = T(0.5), ϕ = T(π) / 3, Ω = one(T))
 end
 
 # The perturbation coefficient A(t). The factors 3/10 and 7/10 are written with integers, because

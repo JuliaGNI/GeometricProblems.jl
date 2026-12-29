@@ -120,7 +120,8 @@ end
 
     @testset "element type" begin
         P = default_parameters(Float32)
-        @test P === (ω = 0.5f0, ϵ = 0.5f0, ϕ = Float32(π / 3), Ω = 1.0f0)
+        @test P === (ω = 0.5f0, ϵ = 0.5f0, ϕ = Float32(π) / 3, Ω = 1.0f0)
+        @test default_parameters(BigFloat).ϕ == BigFloat(π) / 3
 
         t, q, p = 0.7f0, Float32[0.5], Float32[0.1]
         kwargs = (timespan = (0.0f0, 1.0f0), timestep = 0.1f0, parameters = P)
@@ -131,7 +132,7 @@ end
         @test functions(hode).h(t, q, p, P) isa Float32
         @test functions(lode).l(t, q, p, P) isa Float32
 
-        for problem in (hode, lode)
+        hsol, lsol = map((hode, lode)) do problem
             @test timespan(problem) === kwargs.timespan
             @test timestep(problem) === kwargs.timestep
             sol = integrate(problem, Gauss(2))
@@ -141,6 +142,11 @@ end
             @test eltype(sol.p[end]) == Float32
             @test all(isfinite, sol.q[end])
             @test all(isfinite, sol.p[end])
+            @test sol.q[end] != q
+            @test sol.p[end] != p
+            sol
         end
+        @test relative_maximum_error(hsol.q, lsol.q) < 1.0f-5
+        @test relative_maximum_error(hsol.p, lsol.p) < 1.0f-5
     end
 end
