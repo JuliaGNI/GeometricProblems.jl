@@ -50,6 +50,50 @@ end
 fig
 ```
 
+## Lie–Poisson Formulation
+
+In angular-momentum variables ``q \in \mathbb{R}^3``, the free rigid body is a non-canonical
+Lie–Poisson system ``\dot{q} = P(q) \nabla H(q)`` on ``\mathfrak{so}(3)^*`` with rotational
+energy [`GeometricProblems.RigidBody.hamiltonian`](@ref)
+``H(q) = \frac{1}{2}(q_1^2 / I_1 + q_2^2 / I_2 + q_3^2 / I_3)``, Casimir invariant
+[`GeometricProblems.RigidBody.casimir`](@ref) ``C(q) = \frac{1}{2}(q_1^2 + q_2^2 + q_3^2)``,
+and state-dependent skew-symmetric Poisson operator
+[`GeometricProblems.RigidBody.poisson_action!`](@ref)
+```math
+P(q) = \begin{pmatrix}
+    0 & -q_3 & q_2 \\
+    q_3 & 0 & -q_1 \\
+    -q_2 & q_1 & 0
+\end{pmatrix} , \qquad P(q) g = q \times g ,
+```
+which annihilates ``\nabla C(q) = q`` identically. The constructor
+[`GeometricProblems.RigidBody.poissonodeproblem`](@ref) packages this structure as a
+`PoissonODEProblem` with invariants `h` and `c`. Because both ``H`` and ``C`` are quadratic,
+`ImplicitMidpoint()` conserves both to machine precision:
+
+```@example rigid_body_poisson
+using GeometricProblems.RigidBody
+using GeometricEquations: ODEProblem, invariants, parameters
+using GeometricIntegrators: ImplicitMidpoint, integrate
+using GeometricSolutions: compute_invariant_error
+using CairoMakie
+
+pprob = poissonodeproblem()
+pars = parameters(pprob)
+sol = integrate(convert(ODEProblem, pprob), ImplicitMidpoint())
+
+_, ΔH = compute_invariant_error(sol.t, sol.q, pars, invariants(pprob)[:h])
+_, ΔC = compute_invariant_error(sol.t, sol.q, pars, invariants(pprob)[:c])
+
+fig = Figure(size = (720, 320))
+ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "relative error",
+    title = "Rigid body energy and Casimir conservation")
+lines!(ax, collect(sol.t), collect(ΔH); label = "ΔH / H₀")
+lines!(ax, collect(sol.t), collect(ΔC); label = "ΔC / C₀")
+axislegend(ax)
+fig
+```
+
 
 ## Library functions
 

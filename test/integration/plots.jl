@@ -139,6 +139,26 @@ import GeometricProblems.PointVorticesLinear as pvl
                       Figure
             end
         end
+        @testset "linear 3-vortex" begin
+            Γ3 = [2.0, -1.0, 1.5]
+            z3 = [0.8, 0.0, -0.5, 0.6, -0.2, -0.7]
+            ode3 = pvl.odeproblem(
+                z3; timespan = (0.0, 0.2), timestep = 0.02, parameters = (Γ = Γ3,))
+            sol3 = integrate(ode3, Gauss(2))
+
+            fig_pp = pvl.plot_phase_portrait(sol3)
+            @test fig_pp isa Figure
+            @test length(only(axes_of(fig_pp)).scene.plots) == 3
+
+            fig_sol = pvl.plot_solution(sol3, ode3)
+            @test fig_sol isa Figure
+            @test length(axes_of(fig_sol)[1].scene.plots) == 3
+
+            fig_tr = pvl.plot_traces(sol3, ode3)
+            @test fig_tr isa Figure
+            @test length(axes_of(fig_tr)) == 7
+            @test pvl.plot_traces(sol3, ode3; latex = false) isa Figure
+        end
     end
 
     @testset "Convergence" begin

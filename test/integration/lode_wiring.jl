@@ -5,6 +5,7 @@ using Test
 import GeometricProblems.GuidingCenter4d as gc4
 import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.HarmonicOscillator as ho
+import GeometricProblems.KeplerProblem as kp
 import GeometricProblems.LinearWave as lw
 import GeometricProblems.LotkaVolterra2d as lv2
 import GeometricProblems.LotkaVolterra2dGauge as lv2gauge
@@ -76,6 +77,10 @@ const LODE_PROBLEMS = (
     ("HarmonicOscillator.ldaeproblem", ho.ldaeproblem(), 1, true, ([0.7], [0.3])),
     ("HarmonicOscillator.degenerate_lodeproblem",
         ho.degenerate_lodeproblem(), 2, false, ([0.7, 0.3], [0.3, -0.2])),
+    ("KeplerProblem.lodeproblem (2D)", kp.lodeproblem(), 2, true, (kp.q₀, kp.p₀)),
+    ("KeplerProblem.lodeproblem (3D)",
+        kp.lodeproblem([0.5, 0.2, -0.3], [-0.3, 1.4, 0.6]),
+        3, true, ([0.5, 0.2, -0.3], [-0.3, 1.4, 0.6])),
     ("LinearWave.lodeproblem", lw.lodeproblem(WAVE_N), WAVE_N, true, (wave_q, wave_v)),
     ("LotkaVolterra2d.lodeproblem", lv2.lodeproblem(), 2, false, ([2.0, 1.0], [0.3, -0.2])),
     ("LotkaVolterra2d.ldaeproblem", lv2.ldaeproblem(), 2, false, ([2.0, 1.0], [0.3, -0.2])),
@@ -109,7 +114,9 @@ const LODE_PROBLEMS = (
         pvl.lodeproblem_formal_lagrangian(), 4, false,
         ([0.3, 0.0, -0.6, 0.1], [0.1, -0.1, 0.2, 0.3])),
     ("SpringPendulum.lodeproblem", sp.lodeproblem(), 2, true, ([0.6, 0.9], [0.3, -0.2])),
-    ("TodaLattice.lodeproblem", toda.lodeproblem(TODA_N), TODA_N, true, (toda_q, toda_v))
+    ("TodaLattice.lodeproblem", toda.lodeproblem(TODA_N), TODA_N, true, (toda_q, toda_v)),
+    ("TodaLattice.lodeproblem (open)",
+        toda.lodeproblem(TODA_N; periodic = false), TODA_N, true, (toda_q, toda_v))
 )
 
 @testset "$(rpad("LODE/LDAE ω and l wiring",80))" begin
