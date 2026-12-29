@@ -1,8 +1,8 @@
 # Van der Pol Oscillator
 
 The **Van der Pol oscillator** is a classic non-conservative, self-excited nonlinear oscillator
-originally introduced by Balthasar van der Pol [vanderpol1926relaxation](@cite) to model
-electrical oscillations in triode vacuum-tube circuits, and later widely applied to cardiac
+introduced by Balthasar van der Pol [vanderpol1926relaxation](@cite) to model
+electrical oscillations in triode vacuum-tube circuits, and widely applied to cardiac
 pacemaker dynamics, neuronal spiking (FitzHugh–Nagumo), and aeroelastic flutter. Its defining
 physical mechanism is **amplitude-dependent nonlinear damping**: energy is pumped into small
 oscillations and dissipated at large amplitudes, driving all nonzero trajectories toward a unique

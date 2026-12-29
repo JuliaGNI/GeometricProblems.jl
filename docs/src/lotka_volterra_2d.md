@@ -25,10 +25,11 @@ which form a **non-canonical Hamiltonian (Poisson) system** on the positive quad
 \end{pmatrix} \nabla H(q) , \qquad
 H(q) = a_1 q_1 + a_2 q_2 + b_1 \log q_1 + b_2 \log q_2 .
 ```
-For ``a_1, a_2 > 0`` and ``b_1, b_2 < 0``, the coexistence equilibrium lies at
-``q^* = (-b_1 / a_1, \, -b_2 / a_2)``. Every solution in the positive quadrant stays on a closed
-level curve of the conserved Hamiltonian ``H(q)`` encircling ``q^*``, and preserves the weighted
-symplectic two-form ``\omega = (q_1 q_2)^{-1}\,\mathrm{d}q_1 \wedge \mathrm{d}q_2``.
+For ``a_1, a_2 < 0`` and ``b_1, b_2 > 0`` (defaults ``a_1 = a_2 = -1``, ``b_1 = 1``, ``b_2 = 2``),
+the coexistence equilibrium lies at ``q^* = (-b_1 / a_1, \, -b_2 / a_2)``. Every solution in the
+positive quadrant stays on a closed level curve of the conserved Hamiltonian ``H(q)`` encircling
+``q^*``, and preserves the weighted symplectic two-form
+``\omega = (q_1 q_2)^{-1}\,\mathrm{d}q_1 \wedge \mathrm{d}q_2``.
 
 ## Example
 

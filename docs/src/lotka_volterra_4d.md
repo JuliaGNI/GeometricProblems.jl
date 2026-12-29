@@ -50,7 +50,7 @@ implicit (`iodeproblem`, `lodeproblem`) and differential-algebraic (`pdaeproblem
 
 A symbolically generated Lagrangian family with configurable matrices ``A`` and ``B``,
 ```math
-L(q, \dot{q}) = \frac{1}{2} (\log q)^\top A \frac{\dot{q}}{q} + q^\top B \dot{q} - H(q) ,
+L(q, \dot{q}) = (\log q)^\top A \frac{\dot{q}}{q} + q^\top B \dot{q} - H(q) ,
 ```
 is also provided by [`GeometricProblems.LotkaVolterra4dLagrangian`](@ref).
 

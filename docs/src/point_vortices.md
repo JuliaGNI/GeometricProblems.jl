@@ -47,8 +47,8 @@ is block-diagonal with state-dependent ``2 \times 2`` blocks
 where ``S_2(x, y) = 1 + 2 x^2 + 2 y^2``. The Euler–Lagrange equations
 ``\Omega(q) \dot{q} = -\nabla H(q)`` yield the non-canonical Hamiltonian flow
 ```math
-\dot{x}_k = +\frac{1}{\gamma_k S_2(x_k, y_k)} \frac{\partial H}{\partial y_k} , \qquad
-\dot{y}_k = -\frac{1}{\gamma_k S_2(x_k, y_k)} \frac{\partial H}{\partial x_k}
+\dot{x}_k = -\frac{1}{\gamma_k S_2(x_k, y_k)} \frac{\partial H}{\partial y_k} , \qquad
+\dot{y}_k = +\frac{1}{\gamma_k S_2(x_k, y_k)} \frac{\partial H}{\partial x_k}
 \qquad (k = 1, 2) .
 ```
 Rotational symmetry of ``S(x, y)`` and ``H(q)`` implies conservation of both the Hamiltonian

@@ -1,7 +1,7 @@
 # Kubo Oscillator
 
 The **Kubo oscillator** is a stochastic harmonic oscillator with multiplicative noise in its
-oscillation frequency, originally introduced by Ryogo Kubo [kubo1963stochastic](@cite) to model
+oscillation frequency, introduced by Ryogo Kubo [kubo1963stochastic](@cite) to model
 magnetic resonance and spectral line broadening of a spin or dipole driven by random frequency
 fluctuations. Because the noise multiplies the Hamiltonian vector field in the Stratonovich
 sense, every stochastic sample path conserves the deterministic Hamiltonian exactly, making it a
