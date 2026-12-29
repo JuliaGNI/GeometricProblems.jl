@@ -2,7 +2,7 @@
 
 Implements equations for Lagrangian Lotka-Volterra models in 4d of the form
 ```math
-L(q, \dot{q}) = \frac{1}{2} (\log q)^T A \frac{\dot{q}}{q} + q^T B \dot{q} - H (q) ,
+L(q, \dot{q}) = (\log q)^T A \frac{\dot{q}}{q} + q^T B \dot{q} - H (q) ,
 ```
 with hamiltonian
 ```math

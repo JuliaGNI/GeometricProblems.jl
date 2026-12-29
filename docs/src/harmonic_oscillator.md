@@ -64,22 +64,16 @@ Besides this regular Lagrangian, the module also provides a degenerate, first-or
 
 ## Dynamics
 
-The harmonic oscillator is provided in many equivalent formulations, all describing the same dynamics and conserving the energy $H$: an explicit ODE (`odeproblem`), a partitioned/Hamiltonian system (`podeproblem`, `hodeproblem`), implicit and variational forms (`iodeproblem`, `lodeproblem`), a split ODE (`sodeproblem`), differential-algebraic forms (`daeproblem`, `pdaeproblem`, `hdaeproblem`, `idaeproblem`, `ldaeproblem`), and discrete Euler–Lagrange problems (`deleproblem_midpoint`, `deleproblem_trapezoidal`), together with the corresponding ensembles. Integrating the default Hamiltonian problem traces a closed trajectory in phase space:
+The harmonic oscillator is provided in many equivalent formulations, all describing the same dynamics and conserving the energy $H$: an explicit ODE (`odeproblem`), a partitioned/Hamiltonian system (`podeproblem`, `hodeproblem`), implicit and variational forms (`iodeproblem`, `lodeproblem`), a split ODE (`sodeproblem`), differential-algebraic forms (`daeproblem`, `pdaeproblem`, `hdaeproblem`, `idaeproblem`, `ldaeproblem`), and discrete Euler–Lagrange problems (`deleproblem_midpoint`, `deleproblem_trapezoidal`), together with the corresponding ensembles. Integrating the default Hamiltonian problem with `Gauss(1)` traces a closed ellipse in phase space:
 
-```@eval
+```@example harmonic_oscillator
 using GeometricProblems.HarmonicOscillator
 using GeometricIntegrators
 using CairoMakie
 
 sol = integrate(hodeproblem(; timespan = (0.0, 10.0), timestep = 0.05), Gauss(1))
-
-fig = plot_phase_portrait(sol)
-save("harmonic-oscillator-trajectory.svg", fig)
-
-nothing
+plot_phase_portrait(sol)
 ```
-
-![](harmonic-oscillator-trajectory.svg)
 
 ## Library
 

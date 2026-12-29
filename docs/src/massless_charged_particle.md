@@ -1,10 +1,24 @@
 # Massless Charged Particle
 
+A **massless charged particle** in crossed electric and magnetic fields is the zero-mass
+(strong-field) limit ``m \to 0`` of the planar Lorentz force equation
+``m \ddot{x} = E(x) + \dot{x} \times B(x)``. In this limit the fast Larmor gyration disappears
+and the particle executes pure guiding-centre **``\mathbf{E} \times \mathbf{B}`` drift**,
+``\dot{x} = (\mathbf{E} \times \mathbf{B}) / B^2``, moving strictly along equipotential contours
+of the electrostatic potential ``\phi(x)``. Because the magnetic field ``B(x)`` is spatially
+inhomogeneous, the resulting planar system has a **state-dependent non-canonical symplectic
+structure** derived from a degenerate phase-space Lagrangian ``L = A(x) \cdot \dot{x} - \phi(x)``.
+
+## Standard Vector Potential
+
 ```@docs
 GeometricProblems.MasslessChargedParticle
 ```
 
-```@eval
+Integrating the default problem with `Gauss(1)` traces the closed ``\mathbf{E} \times \mathbf{B}``
+drift contour along a level curve of ``\phi(x)``:
+
+```@example massless_charged_particle
 using GeometricIntegrators
 using GeometricProblems.MasslessChargedParticle
 using CairoMakie
@@ -12,40 +26,32 @@ using CairoMakie
 ode = odeproblem()
 sol = integrate(ode, Gauss(1))
 
-fig = plot_phase_portrait(sol)
-save("massless_charged_particle.svg", fig)
-
-nothing
+plot_phase_portrait(sol)
 ```
-
-![](massless_charged_particle.svg)
-
-
 
 ```@autodocs
 Modules = [GeometricProblems.MasslessChargedParticle]
 Order   = [:constant, :type, :macro, :function]
 ```
 
-
-## Constraint on the momentum
+## Constraint on the Momentum
 
 The Lagrangian ``L(q, \dot{q}) = \vartheta(q) \cdot \dot{q} - H(q)`` is linear in the velocity, so
 the conjugate momentum
 ```math
 p = \frac{\partial L}{\partial \dot{q}} = \vartheta(q)
 ```
-does not depend on the velocity. This is a constraint on ``(q, p)``, and the exact solution satisfies
-it at all times, because its momentum is ``\vartheta`` evaluated along ``q``.
+does not depend on the velocity. This is a constraint on ``(q, p)``, and the exact solution
+satisfies it at all times, because its momentum is ``\vartheta`` evaluated along ``q``.
 
-A variational Runge-Kutta method imposes ``P_i = \vartheta(Q_i)`` at its internal stages. It computes
-the momentum at the end of the step from an update of its own,
+A variational Runge–Kutta method imposes ``P_i = \vartheta(Q_i)`` at its internal stages. It
+computes the momentum at the end of the step from an update of its own,
 ```math
 p_{n+1} = p_n + h \sum_i b_i \, F_i ,
 ```
 with the forces ``F_i = \partial L / \partial q`` at the stages, and does not enforce
-``p_{n+1} = \vartheta(q_{n+1})``. The example integrates the problem over 1000 steps with the method
-`VPRKGauss(2)`, which has two stages, and plots ``p - \vartheta(q)``:
+``p_{n+1} = \vartheta(q_{n+1})``. The example integrates the problem over 1000 steps with the
+method `VPRKGauss(2)`, which has two stages, and plots ``p - \vartheta(q)``:
 
 ```@example massless_constraint
 import GeometricProblems.MasslessChargedParticle as mcp
@@ -80,17 +86,19 @@ end
 (unprojected = largest_error(sol), projected = largest_error(projected_sol))
 ```
 
-In this example the constraint error of the unprojected run is of the order of ``10^{-3}``, and that
-of the projected run is at the level of round-off.
+In this example the constraint error of the unprojected run is of the order of ``10^{-3}``, and
+that of the projected run is at the level of round-off.
 
-
-## Singular vector potential
+## Singular Vector Potential
 
 ```@docs
 GeometricProblems.MasslessChargedParticleSingular
 ```
 
-```@eval
+Integrating the singular-gauge formulation with `Gauss(1)` reproduces the identical physical
+drift trajectory:
+
+```@example massless_charged_particle_singular
 using GeometricIntegrators
 using GeometricProblems.MasslessChargedParticleSingular
 using CairoMakie
@@ -98,21 +106,13 @@ using CairoMakie
 ode = odeproblem()
 sol = integrate(ode, Gauss(1))
 
-fig = plot_phase_portrait(sol)
-save("massless_charged_particle_singular.svg", fig)
-
-nothing
+plot_phase_portrait(sol)
 ```
-
-![](massless_charged_particle_singular.svg)
-
-
 
 ```@autodocs
 Modules = [GeometricProblems.MasslessChargedParticleSingular]
 Order   = [:constant, :type, :macro, :function]
 ```
-
 
 ## References
 

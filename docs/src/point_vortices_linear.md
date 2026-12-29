@@ -1,5 +1,15 @@
 # Planar Point Vortices with Linear One-Form
 
+The classical **Helmholtz–Kirchhoff point-vortex system** models ``N`` singular vortex filaments
+with vorticity field ``\omega(\mathbf{x}, t) = \sum_{i=1}^N \Gamma_i \delta(\mathbf{x} - \mathbf{x}_i(t))``
+in a two-dimensional inviscid, incompressible fluid. By the Biot–Savart law, each vortex moves
+with the velocity induced by all other vortices, conserving the interaction Hamiltonian ``H``,
+the total linear impulse ``\sum_i \Gamma_i \mathbf{x}_i``, and the angular impulse
+``I = \frac{1}{2}\sum_i \Gamma_i \|\mathbf{x}_i\|^2``. For ``N \le 3`` vortices the system is
+completely integrable, whereas for ``N \ge 4`` it generically exhibits chaotic advection.
+
+## Equations of Motion
+
 ```@docs
 GeometricProblems.PointVorticesLinear
 ```
