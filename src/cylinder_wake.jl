@@ -14,11 +14,12 @@ System parameters:
 * `μ`: growth rate parameter
 * `ω`: oscillation frequency
 * `A`: nonlinear saturation coefficient
-* `λ`: relaxation rate onto the parabolic slow manifold ``z = x^2 + y^2``
+* `λ`: relaxation rate toward the ``\dot{z} = 0`` nullcline ``z = x^2 + y^2``
 
 For ``\mu > 0``, ``A < 0``, and ``\lambda > 0``, trajectories spiral away from the unstable
-origin along the attracting paraboloid ``z \approx x^2 + y^2`` and converge onto the limit cycle
-of radius ``r^* = \sqrt{-\mu / A}`` in the plane ``z^* = -\mu / A``.
+origin near the approximate parabolic slow manifold ``z \approx x^2 + y^2`` (valid in the
+fast-relaxation regime ``\lambda \gg \mu``) and converge onto the limit cycle of radius
+``r^* = \sqrt{-\mu / A}`` in the plane ``z^* = -\mu / A``.
 """
 module CylinderWake
 

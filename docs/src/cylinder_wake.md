@@ -1,8 +1,9 @@
 # Cylinder Wake
 
 The mean-field cylinder wake model is a three-dimensional dissipative ODE whose trajectories rise
-from the unstable origin along the parabolic slow manifold ``z = x^2 + y^2`` onto a stable limit
-cycle:
+from the unstable origin near the approximate parabolic slow manifold ``z \approx x^2 + y^2``
+(the ``\dot{z} = 0`` nullcline in the fast-relaxation regime ``\lambda \gg \mu``) onto a stable
+limit cycle:
 
 ```@example cylinder_wake
 using GeometricIntegrators: Gauss, integrate

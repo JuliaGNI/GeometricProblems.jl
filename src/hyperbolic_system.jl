@@ -1,7 +1,9 @@
 @doc raw"""
 # Hyperbolic System
 
-Two-dimensional nonlinear system with a parabolic slow manifold ``y = x^2``:
+Two-dimensional nonlinear system with a parabolic invariant slow manifold
+``y = \frac{\lambda}{\lambda - 2\mu} x^2`` (for ``\lambda \neq 2\mu``) and ``y``-nullcline
+``y = x^2``:
 ```math
 \begin{aligned}
 \dot{x} &= \mu x , \\
@@ -11,7 +13,7 @@ Two-dimensional nonlinear system with a parabolic slow manifold ``y = x^2``:
 
 System parameters:
 * `μ`: slow eigenvalue governing ``x``
-* `λ`: fast eigenvalue governing relaxation toward ``y = x^2``
+* `λ`: fast eigenvalue governing relaxation toward the ``y``-nullcline ``y = x^2`` (and onto the invariant slow manifold ``y = \frac{\lambda}{\lambda - 2\mu} x^2`` for ``\lambda \neq 2\mu``)
 
 For ``\lambda \neq 2\mu``, the closed-form solution from ``(x_0, y_0)`` at time ``t_0`` is
 ```math

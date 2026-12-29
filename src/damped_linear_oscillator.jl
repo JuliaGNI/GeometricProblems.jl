@@ -13,7 +13,7 @@ System parameters:
 * `α`: linear damping rate (negative for inward spirals)
 * `ω`: angular frequency
 
-The flow is dissipative for ``\alpha \neq 0`` and has the closed-form solution
+The flow is dissipative for ``\alpha < 0`` and has the closed-form solution
 ```math
 \begin{aligned}
 x_1(t) &= e^{\alpha (t - t_0)} \bigl(x_{1,0} \cos(\omega (t - t_0)) + x_{2,0} \sin(\omega (t - t_0))\bigr) , \\

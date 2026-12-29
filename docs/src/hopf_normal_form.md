@@ -18,6 +18,7 @@ ax1 = Axis3(fig[1, 1]; xlabel = "x", ylabel = "y", zlabel = "μ", title = "Phase
 lines!(ax1, sol_sub.q[:, 1], sol_sub.q[:, 2], sol_sub.q[:, 3]; label = "μ = -0.4")
 lines!(ax1, sol_crit.q[:, 1], sol_crit.q[:, 2], sol_crit.q[:, 3]; label = "μ = 0.0")
 lines!(ax1, sol_super.q[:, 1], sol_super.q[:, 2], sol_super.q[:, 3]; label = "μ = 0.5")
+Legend(fig[2, 1], ax1; orientation = :horizontal, framevisible = false)
 
 ax2 = Axis(fig[1, 2]; xlabel = "t", ylabel = "state", title = "Default traces (μ = 0.5)")
 lines!(ax2, sol_super.t, sol_super.q[:, 1]; label = "x(t)")
