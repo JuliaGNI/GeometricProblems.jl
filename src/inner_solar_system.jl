@@ -76,12 +76,17 @@ const p₀ = [m₁ * q̇₁; m₂ * q̇₂; m₃ * q̇₃; m₄ * q̇₄; m₅ *
 @doc raw"Default gravitational constant G in A.U.³ / (M_☉ · day²)."
 const G = 2.95912208286e-4
 
+"""
+    default_parameters(::Type{T} = Float64)
+
+Default parameters `(G, m)` for the five-body inner solar system with element type `T`.
+"""
 default_parameters(::Type{T} = Float64) where {T} = (
     G = T(G),
     m = T[m₁, m₂, m₃, m₄, m₅]
 )
 
-@noinline function _throw_state_length(fname::AbstractString, got::Int)
+@noinline function _throw_state_length(fname::AbstractString, got)
     throw(ArgumentError("$fname requires a vector of length $STATE_DIM, got $got"))
 end
 
@@ -273,8 +278,8 @@ inner_solar_system_g(g, t, q, w, λ, params) = inner_solar_system_g(g, t, q, λ,
     ω!(Ω, t, q, params)
 
 Lagrange two-form ``\omega = \mathrm{d}\theta`` of this regular ``N``-body Lagrangian,
-returning the canonical ``2D \times 2D`` block matrix ``[0 \; -M; \; M \; 0]`` with
-``M = \operatorname{diag}(m_1 I_3, \dots, m_5 I_3)``.
+writing the canonical ``2D \times 2D`` block matrix ``[0 \; -M; \; M \; 0]`` with
+``M = \operatorname{diag}(m_1 I_3, \dots, m_5 I_3)`` into `Ω`.
 """
 function ω!(Ω, t, q, params)
     @unpack m = params

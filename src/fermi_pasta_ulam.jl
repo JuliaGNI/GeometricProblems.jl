@@ -56,6 +56,11 @@ const DEFAULT_M = 3
 const DEFAULT_TIMESPAN = (0.0, 200.0)
 const DEFAULT_TIMESTEP = 0.01
 
+"""
+    default_parameters(::Type{T} = Float64)
+
+Default parameters `(ω = T(50.0),)` for the Fermi–Pasta–Ulam chain with element type `T`.
+"""
 default_parameters(::Type{T} = Float64) where {T} = (ω = T(50.0),)
 
 @noinline function _throw_even_length(fname::AbstractString, n::Int)

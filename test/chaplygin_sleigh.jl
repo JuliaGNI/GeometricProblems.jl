@@ -96,7 +96,9 @@ const CS = ChaplyginSleigh
     p32 = default_parameters(Float32)
     z5_32 = Float32.(z5)
     q32 = Float32.(q)
-    pp32 = Float32.(consistent_momenta(Float32(θ), Float32(v), Float32(ω), p32))
+    pp32 = consistent_momenta(Float32(θ), Float32(v), Float32(ω), p32)
+    @test eltype(pp32) === Float32
+    @test consistent_multiplier(Float32(v), Float32(ω), p32) isa Float32
     @test hamiltonian(0.0f0, z5_32, p32) isa Float32
     @test hamiltonian(0.0f0, q32, pp32, p32) isa Float32
     @test constraint(0.0f0, q32, pp32, p32) isa Float32

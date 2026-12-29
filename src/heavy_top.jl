@@ -51,6 +51,11 @@ export default_parameters
 const DEFAULT_TIMESPAN = (0.0, 50.0)
 const DEFAULT_TIMESTEP = 0.05
 
+"""
+    default_parameters(::Type{T} = Float64)
+
+Default parameters `(I₁, I₂, I₃, m, g, χ₁, χ₂, χ₃)` for the heavy top with element type `T`.
+"""
 default_parameters(::Type{T} = Float64) where {T} = (
     I₁ = T(2.0),
     I₂ = T(1.0),

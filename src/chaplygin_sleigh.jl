@@ -56,6 +56,11 @@ export default_parameters
 const DEFAULT_TIMESPAN = (0.0, 10.0)
 const DEFAULT_TIMESTEP = 0.01
 
+"""
+    default_parameters(::Type{T} = Float64)
+
+Default parameters `(m, I, a)` for the Chaplygin sleigh with element type `T`.
+"""
 default_parameters(::Type{T} = Float64) where {T} = (
     m = T(1.0),
     I = T(1.0),
