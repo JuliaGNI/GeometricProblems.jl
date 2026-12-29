@@ -132,4 +132,16 @@ end
             1.0, 0.5], [0.0])
     @test_throws r"^ArgumentError: odeproblem requires a length-4 state vector" odeproblem([
         1.0, 0.5])
+    @test_throws r"^ArgumentError: oscillator_v requires a vector of length 2" UNO.oscillator_v(
+        zeros(1), 0.0, zeros(2), zeros(2), UNO.default_parameters())
+    @test_throws r"^ArgumentError: oscillator_v requires a vector of length 2" UNO.oscillator_v(
+        zeros(2), 0.0, zeros(2), zeros(3), UNO.default_parameters())
+    @test_throws r"^ArgumentError: oscillator_f requires a vector of length 2" UNO.oscillator_f(
+        zeros(3), 0.0, zeros(2), zeros(2), UNO.default_parameters())
+    @test_throws r"^ArgumentError: oscillator_f requires a vector of length 2" UNO.oscillator_f(
+        zeros(2), 0.0, zeros(1), zeros(2), UNO.default_parameters())
+    @test_throws r"^ArgumentError: oscillator_ode_v requires a vector of length 4" UNO.oscillator_ode_v(
+        zeros(2), 0.0, zeros(4), UNO.default_parameters())
+    @test_throws r"^ArgumentError: oscillator_ode_v requires a vector of length 4" UNO.oscillator_ode_v(
+        zeros(4), 0.0, zeros(2), UNO.default_parameters())
 end

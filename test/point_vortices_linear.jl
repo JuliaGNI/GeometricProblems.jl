@@ -60,6 +60,30 @@ end
         zeros(4), 0.0, zeros(2), PVL.default_parameters())
     @test_throws r"^ArgumentError: point_vortices_v requires a vector of length 4 for 2 vortices" PVL.point_vortices_v(
         zeros(2), 0.0, zeros(4), PVL.default_parameters())
+
+    # Implicit/formal-Lagrangian constructors only support the default 2-vortex setup.
+    @test_throws r"^ArgumentError: iodeproblem only supports the default 2-vortex configuration" iodeproblem(
+        PVL.q₀; parameters = (Γ = [1.0, 2.0],))
+    @test_throws r"^ArgumentError: iodeproblem_dg only supports the default 2-vortex configuration" iodeproblem_dg(
+        PVL.q₀; parameters = (Γ = [1.0, 2.0],))
+    @test_throws r"^ArgumentError: lodeproblem_formal_lagrangian only supports the default 2-vortex configuration" lodeproblem_formal_lagrangian(
+        PVL.q₀; parameters = (Γ = [1.0, 2.0],))
+    @test_throws r"^ArgumentError: lagrangian only supports the default 2-vortex configuration" PVL.lagrangian(
+        0.0, PVL.q₀, zeros(4), (Γ = [1.0, 2.0],))
+    @test_throws r"^ArgumentError: iodeproblem requires a length-4 initial state q₀" iodeproblem(zeros(6))
+    @test_throws r"^ArgumentError: iodeproblem requires a length-4 initial state q₀" iodeproblem(zeros(2))
+    @test_throws r"^ArgumentError: iodeproblem requires a length-4 initial momentum p₀" iodeproblem(
+        PVL.q₀, zeros(6))
+    @test_throws r"^ArgumentError: iodeproblem_dg requires a length-4 initial state q₀" iodeproblem_dg(zeros(6))
+    @test_throws r"^ArgumentError: lodeproblem_formal_lagrangian requires a length-4 initial state q₀" lodeproblem_formal_lagrangian(zeros(6))
+    @test_throws r"^ArgumentError: lodeproblem_formal_lagrangian requires a length-4 initial momentum p₀" lodeproblem_formal_lagrangian(
+        PVL.q₀, zeros(2))
+    @test_throws r"^ArgumentError: lagrangian requires a vector of length 4 for 2 vortices" PVL.lagrangian(
+        0.0, zeros(2), zeros(4), PVL.default_parameters())
+    @test_throws r"^ArgumentError: lagrangian requires a vector of length 4 for 2 vortices" PVL.lagrangian(
+        0.0, PVL.q₀, zeros(2), PVL.default_parameters())
+    @test min_allocated(PVL.lagrangian, 0.0, PVL.q₀, zeros(4), PVL.default_parameters()) ==
+          0
 end
 
 @testset "$(rpad("Point Vortices (linear): Poisson & Darboux HODE equivalence", 80))" begin

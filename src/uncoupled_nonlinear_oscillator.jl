@@ -91,7 +91,18 @@ function hamiltonian(t, z, params)
     return hamiltonian₁(t, z, params) + hamiltonian₂(t, z, params)
 end
 
+@noinline function _throw_length_mismatch(fname::AbstractString, got::Int, expected::Int)
+    throw(ArgumentError("$fname requires a vector of length $expected, got $got"))
+end
+
+@inline function _check_length(x, expected::Int, fname::AbstractString)
+    length(x) == expected || _throw_length_mismatch(fname, length(x), expected)
+    nothing
+end
+
 function oscillator_v(v, t, q, p, params)
+    _check_length(v, 2, "oscillator_v")
+    _check_length(p, 2, "oscillator_v")
     @inbounds begin
         v[1] = p[1]
         v[2] = p[2]
@@ -101,6 +112,8 @@ end
 
 function oscillator_f(f, t, q, p, params)
     @unpack ω₁, ω₂ = params
+    _check_length(f, 2, "oscillator_f")
+    _check_length(q, 2, "oscillator_f")
     @inbounds begin
         f[1] = ω₁ * sin(q[1])
         f[2] = ω₂ * sin(q[2])
@@ -110,6 +123,8 @@ end
 
 function oscillator_ode_v(v, t, z, params)
     @unpack ω₁, ω₂ = params
+    _check_length(v, 4, "oscillator_ode_v")
+    _check_length(z, 4, "oscillator_ode_v")
     @inbounds begin
         q₁ = z[1]
         q₂ = z[2]

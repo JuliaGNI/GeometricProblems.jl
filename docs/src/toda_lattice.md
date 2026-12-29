@@ -70,13 +70,18 @@ sol_periodic = integrate(
 sol_open = integrate(
     TodaLattice.hodeproblem(; timespan = (0.0, 100.0), periodic = false), ImplicitMidpoint())
 
-fig = Figure()
-ax = Axis(fig[1, 1]; xlabel = "particle index n", ylabel = "qₙ",
-    title = "Periodic vs. open Toda lattice profile")
-lines!(ax, sol_periodic.q[0, :]; label = "initial")
-lines!(ax, sol_periodic.q[end, :]; label = "final (periodic)")
-lines!(ax, sol_open.q[end, :]; linestyle = :dash, label = "final (open)")
-axislegend(ax)
+fig = Figure(; size = (900, 400))
+ax1 = Axis(fig[1, 1]; xlabel = "particle index n", ylabel = "qₙ",
+    title = "Periodic Toda lattice")
+lines!(ax1, sol_periodic.q[0, :]; label = "t = 0")
+lines!(ax1, sol_periodic.q[end, :]; label = "t = 100")
+axislegend(ax1)
+
+ax2 = Axis(fig[1, 2]; xlabel = "particle index n", ylabel = "qₙ",
+    title = "Open Toda lattice")
+lines!(ax2, sol_open.q[0, :]; label = "t = 0")
+lines!(ax2, sol_open.q[end, :]; label = "t = 100")
+axislegend(ax2)
 fig
 ```
 

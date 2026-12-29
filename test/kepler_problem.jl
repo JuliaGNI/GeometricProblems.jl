@@ -93,11 +93,13 @@ end
         @test q_alias ≈ f_out rtol = 8eps()
 
         # Zero allocations for hot kernels (with positive control).
+        Ω = zeros(2d, 2d)
         @test min_allocated(KP.kepler_v, v_out, 0.0, q, p, params) == 0
         @test min_allocated(KP.kepler_f, f_out, 0.0, q, p, params) == 0
         @test min_allocated(KP.kepler_ode_v, vz, 0.0, z, params) == 0
         @test min_allocated(KP.kepler_ϑ, v_out, 0.0, q, p, params) == 0
         @test min_allocated(KP.kepler_g, v_out, 0.0, q, p, params) == 0
+        @test min_allocated(KP.kepler_ω!, Ω, 0.0, q, params) == 0
         @test min_allocated(hamiltonian, 0.0, q, p, params) == 0
         @test min_allocated(lagrangian, 0.0, q, p, params) == 0
         @test min_allocated(angular_momentum_norm, 0.0, q, p, params) == 0
@@ -225,4 +227,16 @@ end
         0.0, ones(4), ones(4), KP.default_parameters())
     @test_throws r"^ArgumentError: q₀ sample 2 has length 3, expected 2" hodeensemble(
         [[0.4, 0.0], [0.4, 0.0, 0.0]], [[0.0, 2.0], [0.0, 2.0]])
+    @test_throws r"^ArgumentError: hodeensemble requires at least one q₀ sample" hodeensemble(
+        Vector{Vector{Float64}}(), Vector{Vector{Float64}}())
+    @test_throws r"^ArgumentError: hodeensemble requires at least one p₀ sample" hodeensemble(
+        KP.q₀, Vector{Vector{Float64}}())
+    @test_throws r"^ArgumentError: kepler_ω! requires a \(4, 4\) matrix Ω" KP.kepler_ω!(
+        zeros(3, 3), 0.0, [0.4, 0.0], KP.default_parameters())
+    @test_throws r"^ArgumentError: kepler_ode_v requires equal-length even state/output vectors" KP.kepler_ode_v(
+        zeros(3), 0.0, zeros(4), KP.default_parameters())
+    @test_throws r"^ArgumentError: kepler_ode_v requires equal-length even state/output vectors" KP.kepler_ode_v(
+        zeros(3), 0.0, zeros(3), KP.default_parameters())
+    @test_throws r"^ArgumentError: kepler_ode_v requires equal-length even state/output vectors" KP.kepler_ode_v(
+        zeros(2), 0.0, zeros(2), KP.default_parameters())
 end

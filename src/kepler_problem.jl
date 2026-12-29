@@ -231,9 +231,18 @@ end
 
 kepler_g(g, t, q, w, λ, params) = kepler_g(g, t, q, λ, params)
 
+@noinline function _throw_omega_size(sz, n::Int)
+    throw(ArgumentError("kepler_ω! requires a ($(2n), $(2n)) matrix Ω for length(q) = $n, got $sz"))
+end
+
+@noinline function _throw_ode_v_dims(nv::Int, nz::Int)
+    throw(ArgumentError("kepler_ode_v requires equal-length even state/output vectors of length >= 4, got ($nv, $nz)"))
+end
+
 function kepler_ω!(Ω, t, q, params)
     @unpack m = params
     n = length(q)
+    size(Ω) == (2n, 2n) || _throw_omega_size(size(Ω), n)
     fill!(Ω, zero(eltype(Ω)))
     @inbounds for i in 1:n
         Ω[i, n + i] = -m
@@ -246,7 +255,9 @@ kepler_ω!(Ω, t, q, w, params) = kepler_ω!(Ω, t, q, params)
 
 function kepler_ode_v(v, t, z, params)
     @unpack m, μ = params
-    d = length(z) ÷ 2
+    n = length(z)
+    (iseven(n) && n >= 4 && length(v) == n) || _throw_ode_v_dims(length(v), n)
+    d = n ÷ 2
     inv_m = inv(m)
     r² = zero(promote_type(eltype(z), typeof(μ)))
     @inbounds for i in 1:d
@@ -275,7 +286,11 @@ function _invariants(d::Int)
 end
 
 _sample_dim(q::AbstractVector{<:Number}) = length(q)
-_sample_dim(q::AbstractVector{<:AbstractVector}) = length(q[begin])
+function _sample_dim(q::AbstractVector{<:AbstractVector})
+    isempty(q) &&
+        throw(ArgumentError("hodeensemble requires at least one q₀ sample"))
+    return length(q[begin])
+end
 
 function _check_ensemble_dims(q₀, p₀)
     d = _sample_dim(q₀)
@@ -287,6 +302,8 @@ function _check_ensemble_dims(q₀, p₀)
         end
     end
     if p₀ isa AbstractVector{<:AbstractVector}
+        isempty(p₀) &&
+            throw(ArgumentError("hodeensemble requires at least one p₀ sample"))
         for (i, p) in pairs(p₀)
             length(p) == d ||
                 throw(ArgumentError("p₀ sample $i has length $(length(p)), expected $d"))

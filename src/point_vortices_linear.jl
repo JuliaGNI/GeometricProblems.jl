@@ -141,9 +141,21 @@ end
 # P depends only on q; provide the 4-arg method for (t, q, p, params) invariant contexts.
 angular_momentum(t, q, p, params) = angular_momentum(t, q, params)
 
+@noinline function _throw_two_vortex_only(fname::AbstractString)
+    throw(ArgumentError("$fname only supports the default 2-vortex configuration (γ₁, γ₂) = ($γ₁, $γ₂); custom Γ parameters are not supported"))
+end
+
+@inline function _check_default_two_vortex(fname::AbstractString, parameters)
+    parameters isa NamedTuple && haskey(parameters, :Γ) && _throw_two_vortex_only(fname)
+    nothing
+end
+
 # Formal (phase-space) Lagrangian L = ϑ(q)·v - H(q) for the non-canonical system.
 # Its Euler–Lagrange equations reproduce the linearised point-vortex dynamics.
 function lagrangian(t, q, v, params)
+    _check_default_two_vortex("lagrangian", params)
+    _check_length(q, 4, 2, "lagrangian")
+    _check_length(v, 4, 2, "lagrangian")
     ϑ₁(q) * v[1] + ϑ₂(q) * v[2] + ϑ₃(q) * v[3] + ϑ₄(q) * v[4] - hamiltonian(t, q, params)
 end
 
@@ -428,24 +440,39 @@ function point_vortices_v(v, t, q, p, params)
     point_vortices_v(v, t, q, params)
 end
 
-function iodeproblem(q₀ = q₀, p₀ = ϑ(q₀); timespan = DEFAULT_TIMESPAN,
+function iodeproblem(q₀ = q₀, p₀ = nothing; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    _check_default_two_vortex("iodeproblem", parameters)
+    length(q₀) == 4 ||
+        throw(ArgumentError("iodeproblem requires a length-4 initial state q₀ for the default 2-vortex system, got $(length(q₀))"))
+    p₀_val = isnothing(p₀) ? ϑ(q₀) : p₀
+    length(p₀_val) == 4 ||
+        throw(ArgumentError("iodeproblem requires a length-4 initial momentum p₀ for the default 2-vortex system, got $(length(p₀_val))"))
     IODEProblem(point_vortices_ϑ, point_vortices_f,
-        point_vortices_g, timespan, timestep, q₀, p₀;
+        point_vortices_g, timespan, timestep, q₀, p₀_val;
         v̄ = point_vortices_v, invariants = INVARIANTS, parameters = parameters)
 end
 
 function iodeproblem_dg(q₀ = q₀; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    _check_default_two_vortex("iodeproblem_dg", parameters)
+    length(q₀) == 4 ||
+        throw(ArgumentError("iodeproblem_dg requires a length-4 initial state q₀ for the default 2-vortex system, got $(length(q₀))"))
     IODEProblem(point_vortices_ϑ, point_vortices_f,
         point_vortices_g, timespan, timestep, q₀, q₀;
         v̄ = point_vortices_v, invariants = INVARIANTS, parameters = parameters)
 end
 
-function lodeproblem_formal_lagrangian(q₀ = q₀, p₀ = ϑ(q₀); timespan = DEFAULT_TIMESPAN,
+function lodeproblem_formal_lagrangian(q₀ = q₀, p₀ = nothing; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    _check_default_two_vortex("lodeproblem_formal_lagrangian", parameters)
+    length(q₀) == 4 ||
+        throw(ArgumentError("lodeproblem_formal_lagrangian requires a length-4 initial state q₀ for the default 2-vortex system, got $(length(q₀))"))
+    p₀_val = isnothing(p₀) ? ϑ(q₀) : p₀
+    length(p₀_val) == 4 ||
+        throw(ArgumentError("lodeproblem_formal_lagrangian requires a length-4 initial momentum p₀ for the default 2-vortex system, got $(length(p₀_val))"))
     LODEProblem(point_vortices_ϑ, point_vortices_f, point_vortices_g, ω, lagrangian,
-        timespan, timestep, q₀, p₀;
+        timespan, timestep, q₀, p₀_val;
         v̄ = point_vortices_v, invariants = INVARIANTS, parameters = parameters)
 end
 
