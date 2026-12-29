@@ -1,3 +1,23 @@
+@doc raw"""
+    HenonHeilesPotential
+
+Two-degree-of-freedom Hénon–Heiles Hamiltonian system modeling stellar motion in an axisymmetric
+galactic potential, with Hamiltonian
+```math
+H(q, p) = \frac{1}{2}\bigl(p_1^2 + p_2^2\bigr)
+        + \frac{1}{2}\bigl(q_1^2 + q_2^2\bigr)
+        + \lambda \left(q_1^2 q_2 - \frac{1}{3} q_2^3\right)
+```
+and regular Lagrangian
+```math
+L(q, \dot{q}) = \frac{1}{2}\bigl(\dot{q}_1^2 + \dot{q}_2^2\bigr)
+              - \frac{1}{2}\bigl(q_1^2 + q_2^2\bigr)
+              - \lambda \left(q_1^2 q_2 - \frac{1}{3} q_2^3\right) .
+```
+
+System parameters:
+* `λ`: nonlinear coupling strength (default `1.0`)
+"""
 module HenonHeilesPotential
 
 using EulerLagrange

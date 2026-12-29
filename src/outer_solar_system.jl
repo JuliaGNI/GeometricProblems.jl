@@ -245,12 +245,22 @@ end
 # expensive to build, to compile and to evaluate. `LagrangianSystem` takes 0.31 s as it stands,
 # against 40 s with `simplify = true` (and 277 s with `simplify = true, cse = false`, which used
 # to be the default), and the generated force is 12× slower to call.
+"""
+    hamiltonian_system(parameters::NamedTuple)
+
+Build the symbolic `EulerLagrange.HamiltonianSystem` for the six-body outer solar system.
+"""
 function hamiltonian_system(parameters::NamedTuple)
     t, q, p = hamiltonian_variables(N_BODIES * N_DIM)
     sparams = symbolize(parameters)
     HamiltonianSystem(hamiltonian(t, q, p, sparams), t, q, p, sparams; nanmath = true)
 end
 
+"""
+    lagrangian_system(parameters::NamedTuple)
+
+Build the symbolic `EulerLagrange.LagrangianSystem` for the six-body outer solar system.
+"""
 function lagrangian_system(parameters::NamedTuple)
     t, x, v = lagrangian_variables(N_BODIES * N_DIM)
     sparams = symbolize(parameters)
