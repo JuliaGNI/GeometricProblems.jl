@@ -16,8 +16,10 @@ import GeometricProblems.LotkaVolterra2dSymmetric as lv2symm
 import GeometricProblems.LotkaVolterra4d as lv4
 import GeometricProblems.MasslessChargedParticle as mcp
 import GeometricProblems.MasslessChargedParticleSingular as mcps
+import GeometricProblems.PerturbedPendulumTimeDependent as ppt
 import GeometricProblems.PointVortices as pv
 import GeometricProblems.PointVorticesLinear as pvl
+import GeometricProblems.SpringPendulum as sp
 import GeometricProblems.TodaLattice as toda
 
 # `LODEProblem(ϑ, f, g, ω, l, …)` and `LDAEProblem(…, ϕ, ū, ḡ, ψ, ω, l, …)` take the symplectic
@@ -112,11 +114,14 @@ const LODE_PROBLEMS = (
         mcps.lodeproblem(), 2, false, ([1.3, 0.2], [0.7, -0.4])),
     ("MasslessChargedParticleSingular.ldaeproblem",
         mcps.ldaeproblem(), 2, false, ([1.3, 0.2], [0.7, -0.4])),
+    ("PerturbedPendulumTimeDependent.lodeproblem",
+        ppt.lodeproblem(), 1, true, ([0.7], [0.3])),
     ("PointVortices.lodeproblem_formal_lagrangian", pv.lodeproblem_formal_lagrangian(),
         4, false, ([0.2, 0.4, 0.4, 0.2], [0.1, -0.1, 0.2, 0.3])),
     ("PointVorticesLinear.lodeproblem_formal_lagrangian",
         pvl.lodeproblem_formal_lagrangian(), 4, false,
         ([0.3, 0.0, -0.6, 0.1], [0.1, -0.1, 0.2, 0.3])),
+    ("SpringPendulum.lodeproblem", sp.lodeproblem(), 2, true, ([0.6, 0.9], [0.3, -0.2])),
     ("TodaLattice.lodeproblem", toda.lodeproblem(TODA_N), TODA_N, true, (toda_q, toda_v)),
     ("TodaLattice.lodeproblem (open)",
         toda.lodeproblem(TODA_N; periodic = false), TODA_N, true, (toda_q, toda_v))

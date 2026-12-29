@@ -11,6 +11,43 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
+## [0.11.1] — 2026-12-29
+
+### New Features
+
+- **Six dissipative and dynamical-system benchmark modules are added**:
+  `DampedLinearOscillator`, `CylinderWake`, `HyperbolicSystem`, `DampedCubicOscillator`,
+  `VanDerPolOscillator`, and `HopfNormalForm`. Each provides `default_parameters(T)`,
+  `odeproblem`, `DEFAULT_TIMESPAN`, `DEFAULT_TIMESTEP`, unit tests, and a documentation page with
+  live `CairoMakie` plots. `DampedLinearOscillator` and `HyperbolicSystem` also provide closed-form
+  `exact_solution` helpers, and `HopfNormalForm` registers `bifurcation_parameter` as an invariant.
+- **`DuffingOscillator` gains `odeproblem` and `default_ode_parameters`** for the linearly damped
+  and harmonically forced first-order system (`δ` and `γ` default to zero so passing
+  `default_parameters()` recovers the conservative Hamiltonian flow, while `hodeproblem`,
+  `lodeproblem`, and their ensembles remain unchanged).
+- **`KeplerProblem` and `UncoupledNonlinearOscillator` are added**, with hand-written
+  zero-allocation problem constructors (`hodeproblem`, `hodeensemble`, `lodeproblem`, `odeproblem`),
+  exact invariants (`hamiltonian`, `angular_momentum`, `angular_momentum_norm`, `runge_lenz`, and
+  per-mode energies), tests, and documentation pages with `CairoMakie` plots.
+- **`TodaLattice` adds `periodic::Bool = true`** to `potential`, `∇V!`, `hamiltonian`,
+  `lagrangian`, `hamiltonian_system`, `lagrangian_system`, `hodeproblem`, `hodeensemble`,
+  `lodeproblem`, and `lodeensemble` for open (non-periodic) Toda chains.
+- **`PointVorticesLinear` generalises to arbitrary $N \ge 2$ vortices** via
+  `parameters = (Γ = ...)` while keeping all 2-vortex defaults backward-compatible, and adds
+  `poisson_matrix`, `poissonodeproblem` (`PoissonODEProblem`), and canonical Darboux `hodeproblem`
+  ($Q_i = y_i$, $P_i = \Gamma_i x_i$).
+- **`DampedNonlinearOscillator` (metriplectic/GENERIC) and `RigidBody` Lie–Poisson formulations
+  are added**: `DampedNonlinearOscillator` provides `hamiltonian`, `entropy`, `∇H!`, `∇S!`,
+  `poisson_matrix`, `metric_matrix`, `metric_action!`, `metriplecticodeproblem`, and `odeproblem`;
+  `RigidBody` adds `hamiltonian`, `casimir`, `∇H!`, `poisson_action!`, and `poissonodeproblem`
+  while keeping `odeproblem` and `odeensemble` backward-compatible.
+
+### Changed
+
+- **Compatibility floors raised**: `[compat] GeometricEquations` is raised from `"0.21.9"` to
+  `"0.21.11"` (for `PoissonODEProblem` and `MetriplecticODEProblem`), and `[compat] EulerLagrange`
+  is raised from `"0.5.2"` to `"0.5.4"` (for compatibility with `Symbolics 7.56.4+`).
+
 ## [0.11.0] — 2026-12-26
 
 ### Breaking Changes
