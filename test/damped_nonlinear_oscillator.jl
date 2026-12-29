@@ -1,6 +1,7 @@
 using GeometricEquations: MetriplecticODEProblem, ODEProblem, functions, hasentropy,
                           hashamiltonian, hasmetric, haspoisson, hasvectorfield,
-                          invariants, isconstantbracket, isconstantmetric, parameters
+                          initialstate, invariants, isconstantbracket, isconstantmetric,
+                          parameters
 using GeometricIntegrators: Gauss, ImplicitMidpoint, integrate, relative_maximum_error
 using GeometricProblems.DampedNonlinearOscillator
 using LinearAlgebra: dot, eigvals, norm
@@ -49,6 +50,7 @@ const DNO = DampedNonlinearOscillator
     G = metric_matrix(z, params)
     @test size(G) == (3, 3)
     @test G == metric_matrix(0.0, z, params)
+    @test G == metric_matrix(z, (m = params.m, T₀ = params.T₀, γ = params.γ))
     @test G == transpose(G)
     evals = eigvals(G)
     @test minimum(evals) >= -1e-14
@@ -139,6 +141,11 @@ end
     @test keys(invariants(mprob)) == (:h,)
     @test keys(invariants(oprob)) == (:h,)
 
+    # metric_matrix accepts TimeVariable and StateVariable from GeometricEquations.
+    st = initialstate(mprob)
+    @test !(st.time isa Real)
+    @test metric_matrix(st.time, st.q, params) == metric_matrix(z₀, params)
+
     # Callback consistency through GeometricEquations.functions(mprob).
     fns = functions(mprob)
     gH = zeros(3)
@@ -213,7 +220,7 @@ end
     @test_throws r"^ArgumentError: temperature T₀ must be finite and positive" metriplecticodeproblem(;
         parameters = (m = 1.0, κ = 3.0, T₀ = 0.0, γ = 0.04))
     @test_throws r"^ArgumentError: temperature T₀ must be finite and positive" metric_matrix(
-        z3, (m = 1.0, κ = 3.0, T₀ = -1.0, γ = 0.04))
+        z3, (m = 1.0, T₀ = -1.0, γ = 0.04))
     @test_throws r"^ArgumentError: damping coefficient γ must be finite and nonnegative" metriplecticodeproblem(;
         parameters = (m = 1.0, κ = 3.0, T₀ = 1.0, γ = -0.01))
     @test_throws r"^ArgumentError: damping coefficient γ must be finite and nonnegative" odeproblem(;

@@ -75,6 +75,28 @@ function _validate_parameters(params)
     nothing
 end
 
+function _validate_ensemble_samples(samples)
+    if samples isa AbstractVector{<:Number}
+        length(samples) == 3 ||
+            throw(ArgumentError("odeensemble requires length-3 state vectors in samples, got length $(length(samples))"))
+    else
+        (!isempty(samples) && all(s -> length(s) == 3, samples)) ||
+            throw(ArgumentError("odeensemble requires length-3 state vectors in samples"))
+    end
+    nothing
+end
+
+function _validate_ensemble_parameters(parameters)
+    if parameters isa AbstractVector
+        isempty(parameters) &&
+            throw(ArgumentError("odeensemble requires at least one parameter set"))
+        foreach(_validate_parameters, parameters)
+    else
+        _validate_parameters(parameters)
+    end
+    nothing
+end
+
 @doc raw"""
     hamiltonian(t, q, params)
 
@@ -175,9 +197,8 @@ end
 
 function odeensemble(samples = [q₀, q₁, q₂]; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
-    all(s -> length(s) == 3, samples) ||
-        throw(ArgumentError("odeensemble requires length-3 state vectors in samples"))
-    _validate_parameters(parameters)
+    _validate_ensemble_samples(samples)
+    _validate_ensemble_parameters(parameters)
     ODEEnsemble(rigid_body_v, timespan, timestep, samples;
         invariants = INVARIANTS, parameters = parameters)
 end

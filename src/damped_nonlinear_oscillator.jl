@@ -84,16 +84,22 @@ end
     nothing
 end
 
-function _validate_parameters(params)
-    @unpack m, κ, T₀, γ = params
+function _validate_metric_parameters(params)
+    @unpack m, T₀, γ = params
     (isfinite(m) && m > 0) ||
         throw(ArgumentError("mass m must be finite and positive, got $m"))
-    isfinite(κ) ||
-        throw(ArgumentError("potential strength κ must be finite, got $κ"))
     (isfinite(T₀) && T₀ > 0) ||
         throw(ArgumentError("temperature T₀ must be finite and positive, got $T₀"))
     (isfinite(γ) && γ >= 0) ||
         throw(ArgumentError("damping coefficient γ must be finite and nonnegative, got $γ"))
+    nothing
+end
+
+function _validate_parameters(params)
+    _validate_metric_parameters(params)
+    @unpack κ = params
+    isfinite(κ) ||
+        throw(ArgumentError("potential strength κ must be finite, got $κ"))
     nothing
 end
 
@@ -185,7 +191,7 @@ G(q) = \gamma \begin{pmatrix}
 """
 function metric_matrix(q::AbstractVector, params = default_parameters())
     _check_length(q, 3, "metric_matrix")
-    _validate_parameters(params)
+    _validate_metric_parameters(params)
     @unpack m, T₀, γ = params
     vel = @inbounds q[2] / m
     T = promote_type(float(eltype(q)), float(typeof(m)), float(typeof(T₀)), float(typeof(γ)))
@@ -198,7 +204,7 @@ function metric_matrix(q::AbstractVector, params = default_parameters())
              z g23 g33]
 end
 
-metric_matrix(t::Real, q::AbstractVector, params) = metric_matrix(q, params)
+metric_matrix(t, q::AbstractVector, params) = metric_matrix(q, params)
 
 @doc raw"""
     metric_action!(out, t, q, g, params)

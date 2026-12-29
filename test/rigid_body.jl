@@ -102,10 +102,20 @@ end
     oprob = odeproblem(q₀; timespan = tspan, timestep = dt, parameters = params)
     eprob = odeensemble([RB.q₀, RB.q₁, RB.q₂];
         timespan = (0.0, 5.0), timestep = dt, parameters = params)
+    params2 = (I₁ = 2.6, I₂ = 1.4, I₃ = 0.8)
+    params3 = (I₁ = 2.9, I₂ = 1.6, I₃ = 0.9)
+    eprob_sweep = odeensemble([RB.q₀, RB.q₁, RB.q₂];
+        timespan = (0.0, 5.0), timestep = dt, parameters = [params, params2, params3])
+    eprob_single_ic = odeensemble(RB.q₀;
+        timespan = (0.0, 5.0), timestep = dt, parameters = [params, params2, params3])
 
     @test pprob isa PoissonODEProblem
     @test oprob isa ODEProblem
     @test eprob isa ODEEnsemble
+    @test eprob_sweep isa ODEEnsemble
+    @test length(eprob_sweep) == 3
+    @test eprob_single_ic isa ODEEnsemble
+    @test length(eprob_single_ic) == 3
     @test isconstantbracket(pprob) === false
     @test haspoisson(pprob) === true
     @test hashamiltonian(pprob) === true
@@ -154,6 +164,14 @@ end
         1.0, 0.0, 0.0, 0.0])
     @test_throws r"^ArgumentError: odeensemble requires length-3 state vectors" odeensemble([
         [1.0, 0.0]])
+    @test_throws r"^ArgumentError: odeensemble requires length-3 state vectors" odeensemble(
+        [1.0, 0.0]; parameters = [pars, pars])
+    @test_throws r"^ArgumentError: odeensemble requires length-3 state vectors" odeensemble(
+        Vector{Float64}[])
+    @test_throws r"^ArgumentError: odeensemble requires at least one parameter set" odeensemble(
+        RB.q₀; parameters = NamedTuple[])
+    @test_throws r"^ArgumentError: principal moment of inertia I₁ must be finite and positive" odeensemble(
+        [RB.q₀, RB.q₁]; parameters = [pars, (I₁ = 0.0, I₂ = 1.0, I₃ = 1.0)])
     @test_throws r"^ArgumentError: principal moment of inertia I₁ must be finite and positive" poissonodeproblem(;
         parameters = (I₁ = 0.0, I₂ = 1.0, I₃ = 2.0))
     @test_throws r"^ArgumentError: principal moment of inertia I₂ must be finite and positive" odeproblem(;
