@@ -57,8 +57,8 @@ using Test
                 rtol = 8 * eps(T))
         end
 
-        @test_throws r"^length\(q₀\) == 2$" odeproblem([1.0])
-        @test_throws r"^length\(q₀\) == 2$" odeproblem([1.0, 0.0, 0.0])
+        @test_throws r"^AssertionError: length\(q₀\) == 2$" odeproblem([1.0])
+        @test_throws r"^AssertionError: length\(q₀\) == 2$" odeproblem([1.0, 0.0, 0.0])
     end
 
     @testset "Conservative limit matches hodeproblem" begin
