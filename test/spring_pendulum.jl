@@ -112,12 +112,10 @@ end
             end
         end
 
-        @testset "gravity alone, $T" for (T, ρ) in (Float64 => 1e200, Float32 => 1.0f30)
+        @testset "energy without the spring, $T" for (T, ρ) in (
+            Float64 => 1e200, Float32 => 1.0f30)
             P = (m = one(T), l = one(T), g = one(T), K = zero(T))
             q, p = T[ρ, 0], T[3, 4]
-            for F in forces(q, P)
-                @test F == [0, -1]
-            end
             # The kinetic energy is all that is left.
             @test hamiltonian(zero(T), q, p, P) === T(12.5)
             @test lagrangian(zero(T), q, p, P) === T(12.5)

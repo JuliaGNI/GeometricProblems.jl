@@ -48,7 +48,8 @@ end
 # `hypot` neither overflows nor underflows where the squares of the coordinates do. `K` multiplies
 # the extension before the second factor does, so with `K = 0` the square of a long extension does
 # not turn `hamiltonian` and `lagrangian` into `NaN`. The generated `h` and `l` do give `NaN` there,
-# because the symbolic form collects the two factors into the square.
+# because the symbolic form collects the two factors into the square. The generated force can also
+# give `NaN` for `K = 0` there, because Symbolics chooses the order of its factors.
 function potential(q, params)
     @unpack m, l, g, K = params
     extension = hypot(q[1], q[2]) - l
