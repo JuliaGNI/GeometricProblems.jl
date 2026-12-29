@@ -45,10 +45,14 @@ function default_parameters(::Type{T} = Float64) where {T}
     (m = one(T), l = one(T), g = one(T), K = T(1000))
 end
 
-# `hypot` neither overflows nor underflows where the squares of the coordinates do.
+# `hypot` neither overflows nor underflows where the squares of the coordinates do. `K` multiplies
+# the extension before the second factor does, so with `K = 0` the square of a long extension does
+# not turn `hamiltonian` and `lagrangian` into `NaN`. The generated `h` and `l` do give `NaN` there,
+# because the symbolic form collects the two factors into the square.
 function potential(q, params)
     @unpack m, l, g, K = params
-    K * (hypot(q[1], q[2]) - l)^2 / 2 + m * g * q[2]
+    extension = hypot(q[1], q[2]) - l
+    K * extension * extension / 2 + m * g * q[2]
 end
 
 # velocity from momentum: q̇ = ∂H/∂p = p / m
