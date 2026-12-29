@@ -20,9 +20,10 @@ Physically, the motion conserves both the rotational kinetic energy
 ``H(q) = \frac{1}{2}(q_1^2/I_1 + q_2^2/I_2 + q_3^2/I_3)`` (an ellipsoid) and the squared angular
 momentum ``2 C(q) = \|q\|^2`` (a sphere, the Casimir of the ``\mathfrak{so}(3)^*`` Lie–Poisson
 bracket). Every trajectory is therefore an intersection curve of the energy ellipsoid with the
-angular-momentum sphere: steady rotations about the major and minor principal axes are
-Lyapunov-stable centres, whereas rotation about the intermediate principal axis is a saddle point
-connected by heteroclinic separatrices (the classic *tennis-racket* or *Dzhanibekov* instability).
+angular-momentum sphere: when the three principal moments of inertia ``I_1, I_2, I_3`` are
+distinct, steady rotations about the major and minor principal axes are Lyapunov-stable centres,
+whereas rotation about the intermediate principal axis is a saddle point connected by heteroclinic
+separatrices (the classic *tennis-racket* or *Dzhanibekov* instability).
 
 ## Ensemble of Trajectories on the Angular-Momentum Sphere
 

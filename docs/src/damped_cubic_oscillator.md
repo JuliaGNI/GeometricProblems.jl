@@ -32,7 +32,8 @@ whose time derivative along trajectories is
   squircle-shaped level sets of ``x^4 + y^4``.
 * For ``\alpha < 0``, ``\dot{V} \le 0`` and the phase-space divergence
   ``\nabla \cdot v = 3\alpha(x^2 + y^2) \le 0`` contracts area nonlinearly, causing trajectories
-  to spiral algebraically (rather than exponentially) into the origin.
+  to decay algebraically (rather than exponentially) into the origin, spiralling inward whenever
+  ``\omega \neq 0``.
 
 ## Example
 

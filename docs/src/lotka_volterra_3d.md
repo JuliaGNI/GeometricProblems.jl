@@ -19,8 +19,11 @@ octant, its kernel is spanned by ``\nabla C(q) = (1/q_1, 1/q_2, 1/q_3)^\top``, g
 C(q) = \log q_1 + \log q_2 + \log q_3 = \log\bigl(q_1 q_2 q_3\bigr) ,
 \qquad P(q) \nabla C(q) = 0 .
 ```
-Every trajectory lies on the closed one-dimensional intersection of the constant-energy surface
-``H(q) = H(q_0)`` and the constant-Casimir surface ``q_1 q_2 q_3 = \text{const}``.
+When ``a_1, a_2, a_3`` all share the same nonzero sign (as in the default
+``a_1 = a_2 = a_3 = 1``), ``H`` is strictly convex and coercive in ``\log q`` on each Casimir leaf
+``q_1 q_2 q_3 = \text{const}``, so every non-equilibrium trajectory lies on a closed periodic orbit
+formed by the intersection of the constant-energy surface ``H(q) = H(q_0)`` and the
+constant-Casimir surface ``q_1 q_2 q_3 = \text{const}``.
 
 ## Example
 

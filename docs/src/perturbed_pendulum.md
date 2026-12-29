@@ -22,7 +22,7 @@ Hamilton's canonical equations of motion read
 ```
 where ``A(\epsilon, \phi) = 0.3\epsilon\sin(2\phi) + 0.7\epsilon\sin(3\phi)``. For
 ``\epsilon = 0`` (so ``A = 0``), the system reduces to the standard mathematical pendulum with
-frequency ``\omega``.
+small-amplitude angular frequency ``\omega``.
 
 ## Example
 

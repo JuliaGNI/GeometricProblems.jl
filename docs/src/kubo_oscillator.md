@@ -52,14 +52,16 @@ damping is added:
 using GeometricProblems.KuboOscillator
 using GeometricIntegrators: integrate, ImplicitMidpoint
 using CairoMakie
+using Random
 
 # Deterministic drift integrated with ImplicitMidpoint
 sol = integrate(odeproblem(; timespan = (0.0, 2π), timestep = 0.05), ImplicitMidpoint())
 
-# Deterministic vs stochastic exact phase evolution (fixed deterministic increments for reproducibility)
+# Deterministic vs stochastic exact phase evolution (seeded Wiener increments for reproducibility)
 ts = collect(range(0.0, 20.0; length = 401))
 dt = ts[2] - ts[1]
-W = vcat(0.0, cumsum(sqrt(dt) .* [sin(1.7 * k) + 0.5 * cos(3.1 * k) for k in 1:400]))
+rng = MersenneTwister(42)
+W = vcat(0.0, cumsum(sqrt(dt) .* [randn(rng) for _ in 1:400]))
 pars_undamped = (ν = 0.3,)
 pars_damped = (ν = 0.3, γ = 0.1)
 

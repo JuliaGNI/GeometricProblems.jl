@@ -35,10 +35,11 @@ phase-space divergence is constant and strictly negative,
 so any volume of initial conditions shrinks exponentially at rate ``e^{-(\sigma + 1 + \beta) t}``
 onto a zero-volume attracting set. For ``0 < \rho < 1`` the conduction state ``(0, 0, 0)`` is
 globally stable; for ``\rho > 1`` two symmetric steady convective rolls appear at
-``(\pm\sqrt{\beta(\rho - 1)}, \pm\sqrt{\beta(\rho - 1)}, \rho - 1)``; and above the critical
-Rayleigh number ``\rho_c = \sigma(\sigma + \beta + 3) / (\sigma - \beta - 1) \approx 24.74``
-(at the classic parameters) all three equilibria are unstable and trajectories wander
-chaotically between the two butterfly wings of the strange attractor.
+``(\pm\sqrt{\beta(\rho - 1)}, \pm\sqrt{\beta(\rho - 1)}, \rho - 1)``; and when
+``\sigma > \beta + 1``, above the critical Rayleigh number
+``\rho_c = \sigma(\sigma + \beta + 3) / (\sigma - \beta - 1)`` (``\rho_c \approx 24.74`` at the
+classic parameters) all three equilibria are unstable and trajectories wander chaotically between
+the two butterfly wings of the strange attractor.
 
 ## Example
 

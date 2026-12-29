@@ -21,9 +21,10 @@ Hamilton's canonical equations of motion read
 \end{aligned}
 ```
 The potential energy ``V(q_1, q_2) = \frac{1}{2}(q_1^2 + q_2^2) + \lambda (q_1^2 q_2 - q_2^3/3)``
-has three-fold rotational symmetry and forms a bounded triangular well around the origin up to
-the **escape energy** ``E_c = \frac{1}{6\lambda^2}`` (``E_c = 1/6`` for the default ``\lambda = 1``),
-where three saddle points open escape channels to infinity. For ``H \ll E_c`` almost all orbits
+reduces for ``\lambda = 0`` to an isotropic harmonic oscillator with no escape threshold; for
+``\lambda \neq 0`` it has three-fold rotational symmetry and forms a bounded triangular well around
+the origin up to the **escape energy** ``E_c = \frac{1}{6\lambda^2}`` (``E_c = 1/6`` for the
+default ``\lambda = 1``), where three saddle points open escape channels to infinity. For ``H \ll E_c`` almost all orbits
 lie on regular invariant tori, whereas for ``H \to E_c`` chaotic regions fill most of phase space.
 
 ## Example

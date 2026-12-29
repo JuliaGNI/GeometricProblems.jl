@@ -34,7 +34,8 @@ and non-canonical one-form
 \end{pmatrix} .
 ```
 
-The exterior derivative ``\Omega_{ij}(q) = \partial \vartheta_i / \partial q_j - \partial \vartheta_j / \partial q_i``
+The symplectic two-form (negative exterior derivative ``\Omega = -\mathrm{d}\vartheta``), with
+components ``\Omega_{ij}(q) = \partial \vartheta_i / \partial q_j - \partial \vartheta_j / \partial q_i``,
 is block-diagonal with state-dependent ``2 \times 2`` blocks
 ```math
 \Omega(q) = \begin{pmatrix}

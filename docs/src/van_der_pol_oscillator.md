@@ -28,15 +28,16 @@ The instantaneous rate of change of the mechanical energy ``E = \frac{1}{2}(x^2 
 \dot{E} = \mu \bigl(1 - x^2\bigr) y^2 .
 ```
 * For ``\mu = 0``, ``\dot{E} = 0`` and the system reduces to the conservative harmonic oscillator.
-* For ``\mu > 0``, ``\dot{E} > 0`` when ``|x| < 1`` (negative damping injects energy, making the
-  origin an unstable source) and ``\dot{E} < 0`` when ``|x| > 1`` (positive damping removes
-  energy). The balance between injection and dissipation over a cycle establishes a unique,
+* For ``\mu > 0``, ``\dot{E} > 0`` when ``|x| < 1`` and ``y \neq 0`` (negative damping injects
+  energy, making the origin an unstable source) and ``\dot{E} < 0`` when ``|x| > 1`` and
+  ``y \neq 0`` (positive damping removes energy), with ``\dot{E} = 0`` at turning points
+  ``y = 0``. The balance between injection and dissipation over a cycle establishes a unique,
   globally attracting limit cycle. For large ``\mu \gg 1``, the dynamics becomes a stiff
   **relaxation oscillation** alternating between slow drifts and rapid transitions.
 
 ## Example
 
-Integrating two trajectories starting outside (``q_0 = [2.0, 0.0]``) and inside
+Integrating two trajectories starting outside (``q_0 = [3.0, 0.0]``) and inside
 (``q_0 = [0.2, 0.0]``) the limit cycle with `Gauss(2)` shows both converging onto the same
 attracting periodic orbit:
 
@@ -45,12 +46,12 @@ using GeometricIntegrators: Gauss, integrate
 using GeometricProblems.VanDerPolOscillator
 using CairoMakie
 
-sol = integrate(odeproblem(), Gauss(2))
+sol = integrate(odeproblem([3.0, 0.0]), Gauss(2))
 sol_inner = integrate(odeproblem([0.2, 0.0]), Gauss(2))
 
 fig = Figure(size = (800, 350))
 ax1 = Axis(fig[1, 1]; xlabel = "x", ylabel = "y", title = "Phase portrait")
-lines!(ax1, sol.q[:, 1], sol.q[:, 2]; label = "q₀ = [2.0, 0.0]")
+lines!(ax1, sol.q[:, 1], sol.q[:, 2]; label = "q₀ = [3.0, 0.0]")
 lines!(ax1, sol_inner.q[:, 1], sol_inner.q[:, 2]; label = "q₀ = [0.2, 0.0]")
 axislegend(ax1; position = :lb)
 
