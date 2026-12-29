@@ -27,6 +27,29 @@ fig
 
 ## Duffing Oscillator
 
+With linear damping and harmonic forcing, `DuffingOscillator.odeproblem` integrates the
+non-conservative double-well Duffing oscillator:
+
+```@example duffing_damped_forced
+using GeometricIntegrators: Gauss, integrate
+using CairoMakie
+
+import GeometricProblems.DuffingOscillator as duffing
+
+sol = integrate(duffing.odeproblem(; timespan = (0.0, 50.0), timestep = 0.02), Gauss(2))
+
+fig = Figure(size = (800, 350))
+ax1 = Axis(fig[1, 1]; xlabel = "q", ylabel = "p", title = "Damped, forced phase portrait")
+lines!(ax1, sol.q[:, 1], sol.q[:, 2])
+
+ax2 = Axis(fig[1, 2]; xlabel = "t", ylabel = "state", title = "Time traces")
+lines!(ax2, sol.t, sol.q[:, 1]; label = "q(t)")
+lines!(ax2, sol.t, sol.q[:, 2]; label = "p(t)")
+axislegend(ax2)
+
+fig
+```
+
 ```@docs
 GeometricProblems.DuffingOscillator
 ```

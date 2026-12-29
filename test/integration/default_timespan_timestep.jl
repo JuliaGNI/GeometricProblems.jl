@@ -20,10 +20,15 @@ using GeometricEquations: timespan, timestep
 const PROBLEM_MODULES = (
     :ABCFlow,
     :CoupledHarmonicOscillator,
+    :CylinderWake,
+    :DampedCubicOscillator,
+    :DampedLinearOscillator,
     :DoublePendulum,
     :DuffingOscillator,
     :HarmonicOscillator,
     :HenonHeilesPotential,
+    :HopfNormalForm,
+    :HyperbolicSystem,
     :KuboOscillator,
     :LennardJonesOscillator,
     :LinearWave,
@@ -46,7 +51,8 @@ const PROBLEM_MODULES = (
     :PointVorticesLinear,
     :RigidBody,
     :ThreeBody,
-    :TodaLattice
+    :TodaLattice,
+    :VanDerPolOscillator
 )
 
 @testset "Default timespan/timestep constants ($name)" for name in PROBLEM_MODULES
