@@ -29,6 +29,17 @@ bond ``\alpha e^{q_N - q_1}``:
     H_{\mathrm{open}}(q, p) = \sum_{n=1}^{N} \frac{p_n^2}{2} + \alpha \sum_{n=1}^{N-1} e^{q_n - q_{n+1}} .
 ```
 
+The resulting canonical equations of motion for interior sites are
+```math
+\dot{q}_n = p_n , \qquad
+\dot{p}_n = \alpha \bigl(e^{q_{n-1} - q_n} - e^{q_n - q_{n+1}}\bigr) ,
+```
+with wrap-around neighbours ``q_0 = q_N``, ``q_{N+1} = q_1`` for the periodic chain and dropped
+boundary terms (``e^{q_0 - q_1} \equiv 0``, ``e^{q_N - q_{N+1}} \equiv 0``) for the open chain.
+Physically, the exponential nearest-neighbour interaction produces strong short-range repulsion
+and supports **nonlinear lattice solitons** that pass through one another elastically while
+preserving ``N`` independent integrals of motion (the eigenvalues of the associated Lax matrix).
+
 We can model the evolution of a thin pulse in this system:
 
 ```julia

@@ -1,5 +1,14 @@
 # Uncoupled Nonlinear Oscillator
 
+The **uncoupled nonlinear oscillator** consists of two independent nonlinear pendula (cosine
+oscillators) with distinct potential amplitudes ``\omega_1`` and ``\omega_2``. Physically, it
+represents a pair of non-interacting anharmonic degrees of freedom whose individual energies
+``H_1`` and ``H_2`` are conserved separately alongside the total energy ``H = H_1 + H_2``,
+providing a clean multi-invariant test case for checking whether a numerical scheme or learned
+Hamiltonian model preserves decoupled mode structure without spurious inter-mode energy transfer.
+
+## Equations of Motion
+
 ```@docs
 GeometricProblems.UncoupledNonlinearOscillator
 ```

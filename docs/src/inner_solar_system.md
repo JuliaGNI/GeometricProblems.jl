@@ -1,7 +1,23 @@
 # Inner Solar System
 
+The **inner solar system** models the mutual Newtonian gravitational dynamics of the Sun and the
+four terrestrial planets—Mercury, Venus, the Earth–Moon barycenter, and Mars—in three-dimensional
+space. Because Mercury completes an orbit every ``\approx 88`` days while Mars takes
+``\approx 687`` days, the system spans an order of magnitude in orbital timescales and tests
+symplectic integrators on realistic celestial mechanics with exact energy, linear-momentum, and
+angular-momentum conservation.
+
+## Equations of Motion
+
 ```@docs
 GeometricProblems.InnerSolarSystem
+```
+
+Hamilton's canonical equations of motion read
+```math
+\dot{q}_i = \frac{p_i}{m_i} , \qquad
+\dot{p}_i = -G \sum_{\substack{j = 1 \\ j \neq i}}^{5} m_i m_j \frac{q_i - q_j}{\|q_i - q_j\|^3}
+\qquad (i = 1, \dots, 5) .
 ```
 
 ## Example

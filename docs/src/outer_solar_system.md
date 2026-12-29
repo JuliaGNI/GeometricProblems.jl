@@ -1,7 +1,24 @@
 # Outer Solar System
 
+The **outer solar system** is the classic long-time celestial-mechanics benchmark of Hairer,
+Lubich, and Wanner [hairer2006geometric](@cite) (Chapter I.2.4), modelling the mutual Newtonian
+gravitational dynamics of the Sun, the four giant planets (Jupiter, Saturn, Uranus, Neptune), and
+Pluto. It is widely used to demonstrate the qualitative superiority of symplectic integrators
+over standard Runge–Kutta schemes: whereas non-symplectic methods exhibit secular energy drift
+and spiralling planetary orbits over millennia, symplectic methods preserve bounded energy errors
+and accurate orbital geometry over millions of days.
+
+## Equations of Motion
+
 ```@docs
 GeometricProblems.OuterSolarSystem
+```
+
+Hamilton's canonical equations of motion read
+```math
+\dot{q}_i = \frac{p_i}{m_i} , \qquad
+\dot{p}_i = -G \sum_{\substack{j = 1 \\ j \neq i}}^{6} m_i m_j \frac{q_i - q_j}{\|q_i - q_j\|^3}
+\qquad (i = 1, \dots, 6) .
 ```
 
 ## Example
