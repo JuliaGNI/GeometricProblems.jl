@@ -94,6 +94,12 @@ end
     @test generated ≈ handwritten rtol = 8eps()
     @test any(!iszero, handwritten)
 
+    λ = collect(1.0:D)
+    lagrangian_functions.g(generated, 0.0, q, v, λ, params)
+    ISS.inner_solar_system_g(handwritten, 0.0, q, v, λ, params)
+    @test generated ≈ handwritten rtol = 8eps()
+    @test any(!iszero, handwritten)
+
     @test lagrangian_functions.L(0.0, q, v, params) ≈ lagrangian(0.0, q, v, params) rtol = 8eps()
     @test hamiltonian_functions.H(0.0, q, p, params) ≈ hamiltonian(0.0, q, p, params) rtol = 8eps()
 
@@ -131,7 +137,8 @@ end
     @test min_allocated(ISS.inner_solar_system_v, handwritten, 0.0, q, p, params) == 0
     @test min_allocated(ISS.inner_solar_system_f, handwritten, 0.0, q, p, params) == 0
     @test min_allocated(ISS.inner_solar_system_ϑ, handwritten, 0.0, q, v, params) == 0
-    @test min_allocated(ISS.inner_solar_system_g, handwritten, 0.0, q, p, params) == 0
+    @test min_allocated(ISS.inner_solar_system_g, handwritten, 0.0, q, λ, params) == 0
+    @test min_allocated(ISS.inner_solar_system_g, handwritten, 0.0, q, v, λ, params) == 0
     @test min_allocated(ISS.∇V!, handwritten, q, params) == 0
     @test min_allocated(ISS.ω!, Ω, 0.0, q, v, params) == 0
     @test min_allocated(hamiltonian, 0.0, q, p, params) == 0

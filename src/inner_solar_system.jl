@@ -29,7 +29,9 @@ five-body barycentric frame (zero center of mass and zero total linear momentum)
 """
 module InnerSolarSystem
 
-using EulerLagrange
+using EulerLagrange: HamiltonianSystem, LagrangianSystem,
+                     hamiltonian_variables, lagrangian_variables, symbolize
+using GeometricEquations: HODEProblem, LODEProblem
 using Parameters: @unpack
 
 export hamiltonian, lagrangian, angular_momentum
@@ -266,8 +268,14 @@ function inner_solar_system_ϑ(Θ, t, q, w, params)
 end
 
 function inner_solar_system_g(g, t, q, λ, params)
-    @inbounds for i in eachindex(g, λ)
-        g[i] = λ[i]
+    _check_state_length(g, "inner_solar_system_g")
+    _check_state_length(λ, "inner_solar_system_g")
+    @unpack m = params
+    @inbounds for i in 1:N_BODIES
+        mi = m[i]
+        g[N_DIM * i - 2] = mi * λ[N_DIM * i - 2]
+        g[N_DIM * i - 1] = mi * λ[N_DIM * i - 1]
+        g[N_DIM * i] = mi * λ[N_DIM * i]
     end
     nothing
 end

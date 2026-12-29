@@ -60,6 +60,20 @@ const FPU = FermiPastaUlam
         FPU.fpu_ode_v(vz_out, 0.0, z_test, params)
         @test vz_out[1:(2m)] ≈ v_out rtol = 8eps()
         @test vz_out[(2m + 1):(4m)] ≈ f_out rtol = 8eps()
+
+        # Symplectic two-form matches canonical [0 -I; I 0] in both 4-arg and 5-arg forms.
+        n = 2m
+        Ω_expected = zeros(2n, 2n)
+        for i in 1:n
+            Ω_expected[i, n + i] = -1.0
+            Ω_expected[n + i, i] = 1.0
+        end
+        Ω4 = ones(2n, 2n)
+        Ω5 = ones(2n, 2n)
+        FPU.fpu_ω!(Ω4, 0.0, q_test, params)
+        FPU.fpu_ω!(Ω5, 0.0, q_test, p_test, params)
+        @test Ω4 == Ω_expected
+        @test Ω5 == Ω_expected
     end
 
     # Zero allocations for hot kernels (with positive control).
@@ -177,4 +191,6 @@ end
         Vector{Float64}[], Vector{Float64}[])
     @test_throws r"^ArgumentError: hodeensemble requires at least one parameter set" hodeensemble(
         FPU.q₀, FPU.p₀; parameters = NamedTuple[])
+    @test_throws r"^ArgumentError: fpu_ω! requires a \(12, 12\) matrix Ω" FPU.fpu_ω!(
+        zeros(4, 4), 0.0, FPU.q₀, pars)
 end

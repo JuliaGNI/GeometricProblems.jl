@@ -121,6 +121,17 @@ const p₀_pdae = consistent_momenta(0.0, -0.5, 1.0, default_parameters())
 const λ₀_pdae = [consistent_multiplier(-0.5, 1.0, default_parameters())]
 const z₀_dae = vcat(q₀_pdae, p₀_pdae)
 
+function _default_pdae_state(θ, params)
+    T = promote_type(typeof(float(θ)), typeof(float(params.m)),
+        typeof(float(params.I)), typeof(float(params.a)))
+    v = T(-0.5)
+    ω = T(1.0)
+    return (
+        consistent_momenta(T(θ), v, ω, params),
+        [consistent_multiplier(v, ω, params)]
+    )
+end
+
 @doc raw"""
     hamiltonian(t, z, params)
     hamiltonian(t, q, p, params)
@@ -341,40 +352,64 @@ function odeensemble(samples = [z₀, z₁, z₂]; timespan = DEFAULT_TIMESPAN,
 end
 
 """
-    daeproblem(z₀ = z₀_dae, λ₀ = λ₀_pdae; timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    daeproblem(z₀ = nothing, λ₀ = nothing; timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
 
 Six-dimensional constrained Lagrange–d'Alembert DAE problem (`DAEProblem`) for the Chaplygin
 sleigh on ``z = (x, y, \\theta, p_x, p_y, p_\\theta)`` with scalar multiplier ``\\lambda``
 enforcing the no-slip constraint. Integrates directly with projection methods such as
 `SymmetricProjection(Gauss(2))` and `MidpointProjection(Gauss(2))`.
+
+When `z₀` or `λ₀` is omitted (`nothing`), consistent initial momenta and multiplier for
+``(q_0, v_0, \\omega_0) = ([0, 0, 0], -0.5, 1.0)`` are computed from `parameters`.
 """
-function daeproblem(z₀ = z₀_dae, λ₀ = λ₀_pdae; timespan = DEFAULT_TIMESPAN,
+function daeproblem(z₀ = nothing, λ₀ = nothing; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    _validate_parameters(parameters)
+    if z₀ === nothing || λ₀ === nothing
+        p_def, λ_def = _default_pdae_state(zero(parameters.m), parameters)
+        if z₀ === nothing
+            z₀ = vcat(zeros(eltype(p_def), 3), p_def)
+        end
+        if λ₀ === nothing
+            λ₀ = λ_def
+        end
+    end
     length(z₀) == 6 ||
         throw(ArgumentError("daeproblem requires a length-6 state vector z₀, got length $(length(z₀))"))
     length(λ₀) == 1 ||
         throw(ArgumentError("daeproblem requires a length-1 multiplier vector λ₀, got length $(length(λ₀))"))
-    _validate_parameters(parameters)
     DAEProblem(chaplygin_sleigh_dae_v, chaplygin_sleigh_dae_u, chaplygin_sleigh_dae_ϕ,
         timespan, timestep, z₀, λ₀; invariants = INVARIANTS, parameters = parameters)
 end
 
 """
-    pdaeproblem(q₀ = q₀_pdae, p₀ = p₀_pdae, λ₀ = λ₀_pdae; timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    pdaeproblem(q₀ = q₀_pdae, p₀ = nothing, λ₀ = nothing; timespan = DEFAULT_TIMESPAN, timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
 
 Partitioned Lagrange–d'Alembert DAE problem (`PDAEProblem`) for the Chaplygin sleigh on
 ``q = (x, y, \\theta)``, ``p = (p_x, p_y, p_\\theta)``, and scalar multiplier ``\\lambda``
 enforcing the no-slip constraint.
+
+When `p₀` or `λ₀` is omitted (`nothing`), consistent initial momenta and multiplier for
+``(\\theta_0, v_0, \\omega_0) = (q_0[3], -0.5, 1.0)`` are computed from `parameters`.
 """
-function pdaeproblem(q₀ = q₀_pdae, p₀ = p₀_pdae, λ₀ = λ₀_pdae; timespan = DEFAULT_TIMESPAN,
+function pdaeproblem(q₀ = q₀_pdae, p₀ = nothing, λ₀ = nothing; timespan = DEFAULT_TIMESPAN,
         timestep = DEFAULT_TIMESTEP, parameters = default_parameters())
+    _validate_parameters(parameters)
     length(q₀) == 3 ||
         throw(ArgumentError("pdaeproblem requires a length-3 configuration vector q₀, got length $(length(q₀))"))
+    if p₀ === nothing || λ₀ === nothing
+        p_def, λ_def = _default_pdae_state(q₀[3], parameters)
+        if p₀ === nothing
+            p₀ = p_def
+        end
+        if λ₀ === nothing
+            λ₀ = λ_def
+        end
+    end
     length(p₀) == 3 ||
         throw(ArgumentError("pdaeproblem requires a length-3 momentum vector p₀, got length $(length(p₀))"))
     length(λ₀) == 1 ||
         throw(ArgumentError("pdaeproblem requires a length-1 multiplier vector λ₀, got length $(length(λ₀))"))
-    _validate_parameters(parameters)
     PDAEProblem(chaplygin_sleigh_pdae_v, chaplygin_sleigh_pdae_f,
         chaplygin_sleigh_pdae_u, chaplygin_sleigh_pdae_g, chaplygin_sleigh_pdae_ϕ,
         timespan, timestep, q₀, p₀, λ₀; invariants = INVARIANTS, parameters = parameters)

@@ -171,6 +171,27 @@ end
     fns_p.ϕ(ϕ_p, 0.0, q₀, p₀, params)
     @test abs(ϕ_p[1]) < 1e-14
     @test abs(dot(v_p, g_p)) < 1e-14
+
+    # Default initial state in daeproblem and pdaeproblem adapts to custom parameters
+    # (including when I != a * m) and custom heading q₀[3].
+    custom_params = (m = 1.0, I = 1.0, a = 2.0)
+    dprob_custom = daeproblem(;
+        timespan = (0.0, 0.5), timestep = 0.01, parameters = custom_params)
+    pprob_custom = pdaeproblem(; parameters = custom_params)
+    pprob_heading = pdaeproblem([0.1, -0.2, 0.4]; parameters = custom_params)
+
+    @test abs(constraint(0.0, dprob_custom.ics.q, custom_params)) < 1e-14
+    @test dprob_custom.ics.λ ≈ [consistent_multiplier(-0.5, 1.0, custom_params)] rtol = 8eps()
+    @test abs(constraint(0.0, pprob_custom.ics.q, pprob_custom.ics.p, custom_params)) <
+          1e-14
+    @test pprob_custom.ics.λ ≈ [consistent_multiplier(-0.5, 1.0, custom_params)] rtol = 8eps()
+    @test abs(constraint(0.0, pprob_heading.ics.q, pprob_heading.ics.p, custom_params)) <
+          1e-14
+
+    sol_custom = integrate(dprob_custom, SymmetricProjection(Gauss(2)))
+    _, ΔH_custom = compute_invariant_error(
+        sol_custom.t, sol_custom.q, custom_params, invariants(dprob_custom)[:h])
+    @test maximum(abs, ΔH_custom) < 1e-10
 end
 
 @testset "$(rpad("Chaplygin Sleigh: argument validation", 80))" begin

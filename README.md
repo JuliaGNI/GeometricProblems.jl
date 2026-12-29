@@ -50,6 +50,8 @@
   - Mathematical Pendulum (`Pendulum`)
   - Double Pendulum (`DoublePendulum`)
   - Perturbed Pendulum (`PerturbedPendulum`)
+  - Perturbed Pendulum (time-dependent) (`PerturbedPendulumTimeDependent`)
+  - Spring Pendulum (`SpringPendulum`)
 - Planar Point Vortices (`PointVortices`, `PointVorticesLinear`)
 - Rigid Body (`RigidBody`)
 - Three-Body Problem (`ThreeBody`)
