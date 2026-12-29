@@ -56,6 +56,9 @@ using Test
                 -p_damp.α * x[1] - p_damp.β * x[1]^3 - p_damp.δ * x[2];
                 rtol = 8 * eps(T))
         end
+
+        @test_throws r"^length\(q₀\) == 2$" odeproblem([1.0])
+        @test_throws r"^length\(q₀\) == 2$" odeproblem([1.0, 0.0, 0.0])
     end
 
     @testset "Conservative limit matches hodeproblem" begin
