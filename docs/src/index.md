@@ -27,6 +27,7 @@ Pages = [
 "cylinder_wake.md",
 "damped_cubic_oscillator.md",
 "damped_linear_oscillator.md",
+"damped_nonlinear_oscillator.md",
 "henon_heiles.md",
 "hopf_normal_form.md",
 "hyperbolic_system.md",
@@ -45,6 +46,7 @@ Pages = [
 "outer_solar_system.md",
 "rigid_body.md",
 "toda_lattice.md",
+"uncoupled_nonlinear_oscillator.md",
 "van_der_pol_oscillator.md"
 ]
 Depth = 1

@@ -23,12 +23,14 @@ const PROBLEM_MODULES = (
     :CylinderWake,
     :DampedCubicOscillator,
     :DampedLinearOscillator,
+    :DampedNonlinearOscillator,
     :DoublePendulum,
     :DuffingOscillator,
     :HarmonicOscillator,
     :HenonHeilesPotential,
     :HopfNormalForm,
     :HyperbolicSystem,
+    :KeplerProblem,
     :KuboOscillator,
     :LennardJonesOscillator,
     :LinearWave,
@@ -52,6 +54,7 @@ const PROBLEM_MODULES = (
     :RigidBody,
     :ThreeBody,
     :TodaLattice,
+    :UncoupledNonlinearOscillator,
     :VanDerPolOscillator
 )
 

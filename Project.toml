@@ -16,18 +16,18 @@ Reexport = "189a3867-3050-52da-a836-e630ba90ab69"
 
 [compat]
 Documenter = "1"
-EulerLagrange = "0.5.2"
+# EulerLagrange 0.5.4 matches parameter slots by position under Symbolics 7.56.4+.
+EulerLagrange = "0.5.4"
 # GeometricIntegrators 0.21, the floor of the test environment, requires GeometricBase 0.15.5, so
 # no lower 0.15.x resolves together with the tests.
 GeometricBase = "0.15.5"
-# `WienerProcess`, which the KuboOscillator builders pass as the noise object, first appears in
-# 0.21.3 — an earlier 0.21.x loads but throws when a builder is called. The bound is 0.21.9, the
-# floor that GeometricIntegrators 0.21 requires.
-GeometricEquations = "0.21.9"
+# `PoissonODEProblem`, which `PointVorticesLinear.poissonodeproblem` constructs, requires
+# GeometricEquations 0.21.11.
+GeometricEquations = "0.21.11"
 # 0.7.4 is the floor that GeometricIntegrators 0.21 requires.
 GeometricSolutions = "0.7.4, 0.8"
 LinearAlgebra = "1"
-# Every SymbolicUtils 4.x requires NaNMath 1.1.2 or later, and EulerLagrange 0.5.2 needs
+# Every SymbolicUtils 4.x requires NaNMath 1.1.2 or later, and EulerLagrange 0.5.4 needs
 # Symbolics 7, which needs SymbolicUtils 4, so no lower NaNMath 1.x can be installed.
 NaNMath = "1.1.2"
 Parameters = "0.12, 0.13"

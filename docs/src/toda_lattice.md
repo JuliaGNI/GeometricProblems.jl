@@ -22,6 +22,13 @@ Hence we have:
     H(q, p) = \sum_{n=1}^{N-1} \left(  \frac{p_n^2}{2} + \alpha e^{q_n - q_{n+1}} \right) + \frac{p_N^2}{2} + \alpha e^{q_N - q_1}.
 ```
 
+Passing `periodic = false` to `potential`, `∇V!`, `hamiltonian`, `lagrangian`, or any problem or
+ensemble constructor selects the **open (non-periodic) Toda chain**, which omits the wrap-around
+bond ``\alpha e^{q_N - q_1}``:
+```math
+    H_{\mathrm{open}}(q, p) = \sum_{n=1}^{N} \frac{p_n^2}{2} + \alpha \sum_{n=1}^{N-1} e^{q_n - q_{n+1}} .
+```
+
 We can model the evolution of a thin pulse in this system:
 
 ```julia
@@ -58,13 +65,23 @@ using GeometricProblems.TodaLattice
 using GeometricIntegrators: integrate, ImplicitMidpoint
 using CairoMakie
 
-sol = integrate(TodaLattice.hodeproblem(; timespan = (0.0, 100.0)), ImplicitMidpoint())
+sol_periodic = integrate(
+    TodaLattice.hodeproblem(; timespan = (0.0, 100.0)), ImplicitMidpoint())
+sol_open = integrate(
+    TodaLattice.hodeproblem(; timespan = (0.0, 100.0), periodic = false), ImplicitMidpoint())
 
-fig = Figure()
-ax = Axis(fig[1, 1]; xlabel = "particle index n", ylabel = "qₙ", title = "Toda lattice profile")
-lines!(ax, sol.q[0, :]; label = "initial")
-lines!(ax, sol.q[end, :]; label = "final")
-axislegend(ax)
+fig = Figure(; size = (900, 400))
+ax1 = Axis(fig[1, 1]; xlabel = "particle index n", ylabel = "qₙ",
+    title = "Periodic Toda lattice")
+lines!(ax1, sol_periodic.q[0, :]; label = "t = 0")
+lines!(ax1, sol_periodic.q[end, :]; label = "t = 100")
+axislegend(ax1)
+
+ax2 = Axis(fig[1, 2]; xlabel = "particle index n", ylabel = "qₙ",
+    title = "Open Toda lattice")
+lines!(ax2, sol_open.q[0, :]; label = "t = 0")
+lines!(ax2, sol_open.q[end, :]; label = "t = 100")
+axislegend(ax2)
 fig
 ```
 

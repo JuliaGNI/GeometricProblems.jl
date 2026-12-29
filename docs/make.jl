@@ -20,6 +20,7 @@ makedocs(;
         "Cylinder Wake" => "cylinder_wake.md",
         "Damped Cubic Oscillator" => "damped_cubic_oscillator.md",
         "Damped Linear Oscillator" => "damped_linear_oscillator.md",
+        "Damped Nonlinear Oscillator" => "damped_nonlinear_oscillator.md",
         "Double Pendulum" => "double_pendulum.md",
         "Guiding-Centre Dynamics in 4d" => "guiding_center_4d.md",
         "Harmonic Oscillator" => "harmonic_oscillator.md",
@@ -43,6 +44,7 @@ makedocs(;
         "Rigid body" => "rigid_body.md",
         "Three Body Problem" => "three_body_problem.md",
         "Toda Lattice" => "toda_lattice.md",
+        "Uncoupled Nonlinear Oscillator" => "uncoupled_nonlinear_oscillator.md",
         "Van der Pol Oscillator" => "van_der_pol_oscillator.md",
         "Initial conditions" => ["bump" => "initial_condition.md",]
     ]
