@@ -17,11 +17,16 @@ makedocs(;
         "Diagnostics" => "diagnostics.md",
         "ABC Flow" => "abc_flow.md",
         "Coupled Harmonic Oscillator" => "coupled_harmonic_oscillator.md",
+        "Cylinder Wake" => "cylinder_wake.md",
+        "Damped Cubic Oscillator" => "damped_cubic_oscillator.md",
+        "Damped Linear Oscillator" => "damped_linear_oscillator.md",
         "Double Pendulum" => "double_pendulum.md",
         "Guiding-Centre Dynamics in 4d" => "guiding_center_4d.md",
         "Harmonic Oscillator" => "harmonic_oscillator.md",
-        "Kubo Oscillator" => "kubo_oscillator.md",
         "Hénon-Heiles System" => "henon_heiles.md",
+        "Hopf Normal Form" => "hopf_normal_form.md",
+        "Hyperbolic System" => "hyperbolic_system.md",
+        "Kubo Oscillator" => "kubo_oscillator.md",
         "Kepler Problem" => "kepler_problem.md",
         "Linear Wave Equation" => "linear_wave.md",
         "Lorenz Attractor" => "lorenz_attractor.md",
@@ -38,6 +43,7 @@ makedocs(;
         "Rigid body" => "rigid_body.md",
         "Three Body Problem" => "three_body_problem.md",
         "Toda Lattice" => "toda_lattice.md",
+        "Van der Pol Oscillator" => "van_der_pol_oscillator.md",
         "Initial conditions" => ["bump" => "initial_condition.md",]
     ]
 )
