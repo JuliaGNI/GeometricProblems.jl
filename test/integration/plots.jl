@@ -195,15 +195,23 @@ import GeometricProblems.PointVorticesLinear as pvl
              for k in eachindex(t)]
         h[5] = NaN
         h[6] = Inf
+        h_nan = fill(NaN, length(t))
         labels = (t = "t", q = "q", p = "p", h = "H")
-        hmod = (a, b) -> b^2 / 2 - cos(a)
-        for (phase_space, hm) in Iterators.product((true, false), (nothing, hmod))
+        hmod = (a, b) -> b^2 / 2 + cos(a)
+        q_width = Dict{Bool, Float64}()
+        for (phase_space, hm, hh) in Iterators.product(
+            (true, false), (nothing, hmod), (h, h_nan))
             args = hm === nothing ? () : (hm,)
-            fig = pend.plot_solution(50, t, q, p, h, labels, args...; phase_space)
+            fig = pend.plot_solution(50, t, q, p, hh, labels, args...; phase_space)
             axes = filter(x -> x isa Axis, fig.content)
             @test length(axes) == (phase_space ? 4 : 3)
             ax_h = only(filter(ax -> ax.ylabel[] == "H(t)", axes))
             @test all(isfinite, ax_h.limits[][2])
+            hh === h_nan && @test ax_h.limits[][2] == (-1.0, 5.0)
+            ax_q = only(filter(ax -> ax.ylabel[] == "q(t)", axes))
+            q_width[phase_space] = ax_q.scene.viewport[].widths[1]
         end
+        # Without the phase-space portrait the traces take its columns.
+        @test q_width[false] > 1.5 * q_width[true]
     end
 end

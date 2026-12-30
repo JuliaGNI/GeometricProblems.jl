@@ -82,12 +82,14 @@ function Pendulum.plot_solution(
 
     fig = Figure(size = (1000, 400), figure_padding = 5, fontsize = 24)
 
-    # Time traces span columns 1:3 when phase space is shown, 1:5 otherwise.
+    # Time traces span columns 1:3 at aspect 3 when phase space is shown, and fill
+    # columns 1:5 otherwise.
     trace_cols = phase_space ? (1:3) : (1:5)
+    trace_aspect = phase_space ? 3 : nothing
 
     ax_solution = Axis(
         fig[1, trace_cols];
-        aspect = 3,
+        aspect = trace_aspect,
         ylabel = "$(labels.q)($(labels.t))",
         xticklabelsvisible = false
     )
@@ -96,7 +98,7 @@ function Pendulum.plot_solution(
 
     ax_hamiltonian = Axis(
         fig[2, trace_cols];
-        aspect = 3,
+        aspect = trace_aspect,
         xlabel = "$(labels.t)",
         ylabel = "$(labels.h)($(labels.t))"
     )
