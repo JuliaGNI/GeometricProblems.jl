@@ -1,0 +1,3 @@
+- **`Pendulum.plot_solution` takes a `phase_space` keyword and tolerates diverged energies.**
+  - `phase_space = false` omits the phase-space portrait and widens the angle and energy traces to its columns, for trajectories whose angular Hamiltonian level sets are not meaningful, such as those reconstructed by a symplectic autoencoder.
+  - The energy axis limits are computed from the finite values of `h` only, so a prediction that produces `NaN` or `Inf` no longer breaks the plot.
