@@ -78,6 +78,9 @@ function nso_ω(Ω, t, q, params)
     nothing
 end
 
+# LODE/LDAE evaluate the two-form with an extra velocity slot; ω depends only on q.
+nso_ω(Ω, t, q, v, params) = nso_ω(Ω, t, q, params)
+
 """
     odeproblem(x₀ = x₀; timespan, timestep, parameters)
 

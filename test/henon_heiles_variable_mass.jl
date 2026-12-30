@@ -1,4 +1,5 @@
 using Test
+using ForwardDiff
 using GeometricIntegrators
 using GeometricProblems.HenonHeilesVariableMass
 using GeometricProblems.HenonHeilesVariableMass: q₀, p₀
@@ -23,6 +24,19 @@ using GeometricSolutions
     H = [hamiltonian(0.0, hode_sol.q[n], hode_sol.p[n], params)
          for n in eachindex(hode_sol.q)]
     @test maximum(abs.(H .- H₀)) < 1E-4 * abs(H₀)
+
+    # the two-form is [N − Nᵀ  −Mᵀ; M  0] with N and M the transposed Jacobians of ϑ in q and q̇
+    q, v = [0.3, -0.2], [0.5, 0.4]
+    function ϑ(q, v)
+        p = similar(q, promote_type(eltype(q), eltype(v)))
+        HenonHeilesVariableMass.hhvm_ϑ(p, 0.0, q, v, params)
+        p
+    end
+    N = transpose(ForwardDiff.jacobian(x -> ϑ(x, v), q))
+    M = transpose(ForwardDiff.jacobian(w -> ϑ(q, w), v))
+    Ω = zeros(4, 4)
+    HenonHeilesVariableMass.hhvm_ω(Ω, 0.0, q, v, params)
+    @test Ω ≈ [N-transpose(N) -transpose(M); M zeros(2, 2)]
 
     # κ = 0 is the Hénon–Heiles system
     params₀ = (λ = 1.0, κ = 0.0)

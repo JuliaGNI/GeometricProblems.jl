@@ -119,11 +119,14 @@ function hhvm_g(g, t, q, v, λ, params)
     nothing
 end
 
-# The symplectic form on (q, q̇) is [∂ϑ/∂q − (∂ϑ/∂q)ᵀ  −Mᵀ; M  0] with M = I/μ(q). Its upper-left
-# block depends on q̇, which this signature does not receive, so only the blocks that do not are set.
-function hhvm_ω(Ω, t, q, params)
-    μ = inverse_mass(q, params.κ)
+# The two-form dϑ on (q, q̇) in the convention of EulerLagrange's `LagrangianSystem`,
+# [N − Nᵀ  −Mᵀ; M  0] with Nᵢⱼ = ∂ϑⱼ/∂qᵢ = −2κ qᵢ q̇ⱼ / μ² and M = I/μ.
+function hhvm_ω(Ω, t, q, v, params)
+    @unpack κ = params
+    μ = inverse_mass(q, κ)
     Ω .= 0
+    Ω[1, 2] = -2κ * (q[1] * v[2] - q[2] * v[1]) / μ^2
+    Ω[2, 1] = -Ω[1, 2]
     for i in 1:2
         Ω[i, 2 + i] = -1 / μ
         Ω[2 + i, i] = 1 / μ
