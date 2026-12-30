@@ -45,7 +45,7 @@ The system has no parameters: returns `NamedTuple()`.
 default_parameters(::Type{T} = Float64) where {T} = NamedTuple()
 
 hamiltonian(t, q, p, params) = (q[1]^2 + 1) * (p[1]^2 + 1) / 2
-hamiltonian(t, x, params) = hamiltonian(t, x[1:1], x[2:2], params)
+hamiltonian(t, x, params) = hamiltonian(t, view(x, 1:1), view(x, 2:2), params)
 
 lagrangian(t, q, v, params) = v[1]^2 / (2 * (q[1]^2 + 1)) - (q[1]^2 + 1) / 2
 

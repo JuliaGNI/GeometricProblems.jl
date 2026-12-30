@@ -22,7 +22,7 @@ fig = Figure(size = (900, 360))
 ax1 = Axis(fig[1, 1]; xlabel = "q₁", ylabel = "q₂", aspect = DataAspect())
 lines!(ax1, [q[1] for q in sol.q], [q[2] for q in sol.q])
 ax2 = Axis(fig[1, 2]; xlabel = "t", ylabel = "H(t) - H(0)")
-lines!(ax2, collect(sol.t), H .- H[begin])
+lines!(ax2, collect(sol.t), collect(H .- H[begin]))
 fig
 ```
 

@@ -61,7 +61,7 @@ function hamiltonian(t, q, p, params)
     inverse_mass(q, κ) * (p[1]^2 + p[2]^2) / 2 + potential(q, params)
 end
 
-hamiltonian(t, x, params) = hamiltonian(t, x[1:2], x[3:4], params)
+hamiltonian(t, x, params) = hamiltonian(t, view(x, 1:2), view(x, 3:4), params)
 
 function lagrangian(t, q, v, params)
     @unpack κ = params
