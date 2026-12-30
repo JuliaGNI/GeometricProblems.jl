@@ -187,5 +187,23 @@ import GeometricProblems.PointVorticesLinear as pvl
         @test pend.plot_phase_portrait(sol) isa Figure
         @test pend.plot_traces(sol) isa Figure
         @test pend.plot_hamiltonian() isa Figure
+
+        t = collect(range(0, 10, 101))
+        q = sin.(t)
+        p = cos.(t)
+        h = [pend.hamiltonian(0, q[k], p[k], pend.default_parameters())
+             for k in eachindex(t)]
+        h[5] = NaN
+        h[6] = Inf
+        labels = (t = "t", q = "q", p = "p", h = "H")
+        hmod = (a, b) -> b^2 / 2 - cos(a)
+        for (phase_space, hm) in Iterators.product((true, false), (nothing, hmod))
+            args = hm === nothing ? () : (hm,)
+            fig = pend.plot_solution(50, t, q, p, h, labels, args...; phase_space)
+            axes = filter(x -> x isa Axis, fig.content)
+            @test length(axes) == (phase_space ? 4 : 3)
+            ax_h = only(filter(ax -> ax.ylabel[] == "H(t)", axes))
+            @test all(isfinite, ax_h.limits[][2])
+        end
     end
 end

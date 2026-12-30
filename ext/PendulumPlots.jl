@@ -50,8 +50,8 @@ end
     plot_solution(i, t, q, p, h, labels[, hmod]; trange, phase_space)
 
 Plot a snapshot of the pendulum solution at time index `i`. The figure contains
-a time trace of the angle, a time trace of the energy, and optionally a
-phase-space portrait with Hamiltonian level sets, and a pendulum cartoon.
+a time trace of the angle, a time trace of the energy, a phase-space portrait
+with Hamiltonian level sets (unless `phase_space = false`), and a pendulum cartoon.
 
 # Arguments
 - `i`: time index of the current frame (used for slicing `t[begin:i]`, etc.)
