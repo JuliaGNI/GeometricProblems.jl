@@ -22,6 +22,11 @@ L(q, \dot{q}) = \frac{|\dot{q}|^2}{2 (1 + \kappa |q|^2)} - V(q) ,
 with ``p = \dot{q} / (1 + \kappa |q|^2)``. For ``\kappa = 0`` the system is the Hénon–Heiles
 system of `HenonHeilesPotential`.
 
+The default initial condition ``(q_0, p_0) = ((0, 0.1), (0.4, 0.2))`` has the energy
+``H \approx 0.1057``, below the escape energy ``1/(6 \lambda^2) = 1/6`` of ``V``. Since the
+kinetic energy is nonnegative for ``\kappa \geq 0``, the orbit stays in the bounded component of
+``V(q) \leq H`` around the origin.
+
 System parameters:
 * `λ`: strength of the cubic part of the potential (default `1.0`)
 * `κ`: coefficient of the position-dependent inverse mass (default `1.0`)

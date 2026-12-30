@@ -19,13 +19,13 @@ x₀ = vcat(q₀, p₀)
 params = default_parameters()
 timespan, timestep = (0.0, 1000.0), 0.1
 
-split = integrate(sodeproblem(x₀; timespan, timestep), Strang())
+strang = integrate(sodeproblem(x₀; timespan, timestep), Strang())
 gauss = integrate(hodeproblem(q₀, p₀; timespan, timestep), Gauss(2))
 
 H₀ = hamiltonian(0.0, x₀, params)
 fig = Figure(size = (600, 360))
 ax = Axis(fig[1, 1]; xlabel = "t", ylabel = "H(t) - H(0)")
-lines!(ax, collect(split.t), collect([hamiltonian(0.0, x, params) - H₀ for x in split.q]);
+lines!(ax, collect(strang.t), collect([hamiltonian(0.0, x, params) - H₀ for x in strang.q]);
     label = "Strang")
 lines!(ax, collect(gauss.t),
     collect([hamiltonian(0.0, gauss.q[n], gauss.p[n], params) - H₀ for n in eachindex(gauss.q)]);

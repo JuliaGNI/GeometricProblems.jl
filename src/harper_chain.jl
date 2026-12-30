@@ -17,15 +17,17 @@ nonseparable. Hamilton's equations read
              - \varepsilon \bigl(\sin(q_j - q_{j+1}) - \sin(q_{j-1} - q_j)\bigr) .
 \end{aligned}
 ```
-The Hamiltonian is not quadratic in ``p``, so the system has no regular Lagrangian of the form
-``L(q, \dot{q})`` in closed form. Every term of ``H`` is a function of a single linear combination
-``w^\top z`` of ``z = (q, p)``, and the terms fall into three groups whose members Poisson-commute:
-those in ``q`` only, those in ``p`` only, and those in ``q_j + p_j``. The flow of each group is an
-explicit shear, which `sodeproblem` provides for splitting methods.
+Since ``\partial^2 H / \partial p_j^2 = \cos p_j + \cos(q_j + p_j)`` changes sign, ``H`` is not
+convex in ``p``, the map ``p \mapsto \dot{q}`` is not globally invertible, and the system has no
+global regular Lagrangian ``L(q, \dot{q})``. Every term of ``H`` is a function of a single linear
+combination ``w^\top z`` of ``z = (q, p)``, and the terms fall into three groups whose members
+Poisson-commute: those in ``q`` only, those in ``p`` only, and those in ``q_j + p_j``. The flow of
+each group is an explicit shear, which `sodeproblem` provides for splitting methods.
 
-For ``d = 1`` the coupling is constant. The default initial condition for ``d = 1`` is
-``(q_0, p_0) = (2, 0)``; `initial_condition(d)` gives ``q_j = 1 + \sin(j)/2``,
-``p_j = 3 \cos(j) / 10`` for ``d > 1``.
+For ``d = 1`` the coupling is constant. For ``d = 2`` the periodic sum counts the single bond
+twice, so the two oscillators are coupled with strength ``2 \varepsilon``. The default initial
+condition for ``d = 1`` is ``(q_0, p_0) = (2, 0)``; `initial_condition(d)` gives
+``q_j = 1 + \sin(j)/2``, ``p_j = 3 \cos(j) / 10`` for ``d > 1``.
 
 System parameters:
 * `ε`: coupling strength (default `0.5`)

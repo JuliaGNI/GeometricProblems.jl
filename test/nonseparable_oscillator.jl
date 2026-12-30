@@ -1,4 +1,5 @@
 using Test
+using ForwardDiff
 using GeometricIntegrators
 using GeometricProblems.NonseparableOscillator
 using GeometricProblems.NonseparableOscillator: q₀, p₀, x₀
@@ -26,4 +27,14 @@ using GeometricSolutions
     H = [hamiltonian(0.0, hode_sol.q[n], hode_sol.p[n], params)
          for n in eachindex(hode_sol.q)]
     @test maximum(abs.(H .- 5)) < 1E-3
+
+    # ϑ and f are the derivatives of L in q̇ and q, and H is the Legendre transform of L
+    q, v = [0.7], [-0.4]
+    L(q, v) = lagrangian(0.0, q, v, params)
+    p, f = zeros(1), zeros(1)
+    NonseparableOscillator.nso_ϑ(p, 0.0, q, v, params)
+    NonseparableOscillator.nso_lf(f, 0.0, q, v, params)
+    @test p ≈ ForwardDiff.gradient(w -> L(q, w), v)
+    @test f ≈ ForwardDiff.gradient(x -> L(x, v), q)
+    @test hamiltonian(0.0, q, p, params) ≈ sum(p .* v) - L(q, v)
 end

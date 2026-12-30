@@ -38,6 +38,14 @@ using GeometricSolutions
     HenonHeilesVariableMass.hhvm_ω(Ω, 0.0, q, v, params)
     @test Ω ≈ [N-transpose(N) -transpose(M); M zeros(2, 2)]
 
+    # ϑ and f are the derivatives of L in q̇ and q, and H is the Legendre transform of L
+    L(q, v) = lagrangian(0.0, q, v, params)
+    p, f = ϑ(q, v), zeros(2)
+    HenonHeilesVariableMass.hhvm_lf(f, 0.0, q, v, params)
+    @test p ≈ ForwardDiff.gradient(w -> L(q, w), v)
+    @test f ≈ ForwardDiff.gradient(x -> L(x, v), q)
+    @test hamiltonian(0.0, q, p, params) ≈ sum(p .* v) - L(q, v)
+
     # κ = 0 is the Hénon–Heiles system
     params₀ = (λ = 1.0, κ = 0.0)
     timespan, timestep = (0.0, 10.0), 0.1
