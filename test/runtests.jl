@@ -50,6 +50,9 @@ if "core" in GROUPS
     @safetestset "Uncoupled Nonlinear Oscillator" include("uncoupled_nonlinear_oscillator.jl")
     @safetestset "Van der Pol Oscillator" include("van_der_pol_oscillator.jl")
     @safetestset "Henon Heiles Potential" include("henon_heiles_potential.jl")
+    @safetestset "Henon Heiles with variable mass" include("henon_heiles_variable_mass.jl")
+    @safetestset "Harper Chain" include("harper_chain.jl")
+    @safetestset "Nonseparable Oscillator" include("nonseparable_oscillator.jl")
     @safetestset "LODE/LDAE ω and l wiring" include("integration/lode_wiring.jl")
     @safetestset "Poincaré invariants extensions" include("integration/poincare_invariants.jl")
 end
