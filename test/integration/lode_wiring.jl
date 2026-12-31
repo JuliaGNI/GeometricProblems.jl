@@ -6,6 +6,7 @@ import GeometricProblems.FermiPastaUlam as fpu
 import GeometricProblems.GuidingCenter4d as gc4
 import GeometricProblems.GuidingCenter4dBoozer as gc4b
 import GeometricProblems.HarmonicOscillator as ho
+import GeometricProblems.HenonHeilesVariableMass as hhvm
 import GeometricProblems.InnerSolarSystem as iss
 import GeometricProblems.KeplerProblem as kp
 import GeometricProblems.LinearWave as lw
@@ -16,6 +17,7 @@ import GeometricProblems.LotkaVolterra2dSymmetric as lv2symm
 import GeometricProblems.LotkaVolterra4d as lv4
 import GeometricProblems.MasslessChargedParticle as mcp
 import GeometricProblems.MasslessChargedParticleSingular as mcps
+import GeometricProblems.NonseparableOscillator as nso
 import GeometricProblems.PerturbedPendulumTimeDependent as ppt
 import GeometricProblems.PointVortices as pv
 import GeometricProblems.PointVorticesLinear as pvl
@@ -80,6 +82,8 @@ const LODE_PROBLEMS = (
     ("HarmonicOscillator.ldaeproblem", ho.ldaeproblem(), 1, true, ([0.7], [0.3])),
     ("HarmonicOscillator.degenerate_lodeproblem",
         ho.degenerate_lodeproblem(), 2, false, ([0.7, 0.3], [0.3, -0.2])),
+    ("HenonHeilesVariableMass.lodeproblem", hhvm.lodeproblem(),
+        2, true, ([0.3, -0.2], [0.5, 0.4])),
     ("InnerSolarSystem.lodeproblem", iss.lodeproblem(),
         15, true,
         (iss.q₀,
@@ -114,6 +118,7 @@ const LODE_PROBLEMS = (
         mcps.lodeproblem(), 2, false, ([1.3, 0.2], [0.7, -0.4])),
     ("MasslessChargedParticleSingular.ldaeproblem",
         mcps.ldaeproblem(), 2, false, ([1.3, 0.2], [0.7, -0.4])),
+    ("NonseparableOscillator.lodeproblem", nso.lodeproblem(), 1, true, ([0.7], [0.3])),
     ("PerturbedPendulumTimeDependent.lodeproblem",
         ppt.lodeproblem(), 1, true, ([0.7], [0.3])),
     ("PointVortices.lodeproblem_formal_lagrangian", pv.lodeproblem_formal_lagrangian(),

@@ -52,5 +52,8 @@ include("toda_lattice.jl")
 include("uncoupled_nonlinear_oscillator.jl")
 include("van_der_pol_oscillator.jl")
 include("henon_heiles_potential.jl")
+include("henon_heiles_variable_mass.jl")
+include("harper_chain.jl")
+include("nonseparable_oscillator.jl")
 include("outer_solar_system.jl")
 end
