@@ -11,6 +11,33 @@ Categories: **Bug fixes** = code defects (typos, wrong API calls, crashes, bad i
 > Development notes for the 0.7.0 correctness audit — the original findings report, its
 > remediation plan and the execution log — are archived under [`docs/dev/`](docs/dev/).
 
+## [0.11.2] — 2026-12-31
+
+### New Features
+
+- **Add `FermiPastaUlam`, `InnerSolarSystem`, `HeavyTop`, and `ChaplyginSleigh`, complete missing problem docs, and update `README.md`.**
+  - `FermiPastaUlam` implements the Hairer–Lubich–Wanner (Ch. I.5.1) stiff harmonic-plus-quartic spring chain of $2m$ particles with `hodeproblem`, `hodeensemble`, `lodeproblem`, and `odeproblem` constructors backed by zero-allocation vector fields, plus `stiff_energy`, `stiff_energies`, `total_stiff_energy`, and `initial_condition`.
+  - `InnerSolarSystem` implements the five-body gravitational model of the Sun, Mercury, Venus, Earth–Moon barycenter, and Mars at J2000.0 with `hodeproblem` and `lodeproblem` constructors backed by hand-written zero-allocation vector fields by default, an optional `symbolic = true` EulerLagrange cross-check, and `angular_momentum`.
+  - `HeavyTop` implements the $\mathfrak{se}(3)^*$ Lie–Poisson Euler–Poisson equations in body coordinates $(\Pi, \Gamma)$ with `poissonodeproblem`, `odeproblem`, `odeensemble`, `hamiltonian`, Casimirs `casimir_norm` and `casimir_dot`, `∇H!`, and `poisson_action!`.
+  - `ChaplyginSleigh` implements the nonholonomic Chaplygin sleigh as a 5D `odeproblem`/`odeensemble` on $(x, y, \theta, v, \omega)$ and constrained Lagrange–d'Alembert `daeproblem` and `pdaeproblem` formulations with `constraint`, `consistent_momenta`, and `consistent_multiplier` (used to derive consistent defaults from `parameters` when initial momenta or multipliers are omitted).
+  - Adds documentation pages with runnable CairoMakie examples for all four new problems and `PerturbedPendulum`, replaces the placeholder pages for `HenonHeilesPotential` and `OuterSolarSystem`, syncs `docs/src/index.md` with `docs/make.jl`, and replaces the `README.md` checkbox list with a plain list of all implemented problem modules.
+
+- **Two new problem modules, `SpringPendulum` and `PerturbedPendulumTimeDependent`**, each with a
+  Hamiltonian form (`hodeproblem`) and a Lagrangian form (`lodeproblem`), and a page in the manual.
+  `SpringPendulum` is a point mass on a spring under gravity, in cartesian coordinates, with the
+  parameters `(m, l, g, K)`; its energy is conserved. `PerturbedPendulumTimeDependent` is
+  `PerturbedPendulum` with the phase `ϕ + Ω t` in place of the constant `ϕ`, with the parameters
+  `(ω, ϵ, ϕ, Ω)`; its energy is not conserved. `PerturbedPendulum` itself does not change. Both
+  modules compute in `Float32` when the state, the time, the step and the parameters are `Float32`.
+
+### Changed
+
+- **Expand problem documentation with physics descriptions, governing equations, and runnable CairoMakie examples across 27 manual pages.**
+  - Adds missing physics context and governing equations to `abc_flow.md`, `coupled_harmonic_oscillator.md`, `cylinder_wake.md`, `damped_cubic_oscillator.md`, `damped_linear_oscillator.md`, `hopf_normal_form.md`, `hyperbolic_system.md`, `kubo_oscillator.md`, `lorenz_attractor.md`, `lotka_volterra_4d.md`, `point_vortices.md`, `three_body_problem.md`, and `van_der_pol_oscillator.md`, adds missing `@docs` blocks to `lorenz_attractor.md`, `lotka_volterra_4d.md` (including `LotkaVolterra4dLagrangian`), and `point_vortices.md`, and moves `kubo_oscillator.md`'s existing `@docs` block under `## Library Functions`.
+  - Enriches physics explanations, explicit equations of motion, and Casimir / invariant formulas in `guiding_center_4d.md`, `henon_heiles.md`, `inner_solar_system.md`, `lotka_volterra_2d.md`, `lotka_volterra_3d.md`, `massless_charged_particle.md`, `nonlinear_oscillators.md`, `outer_solar_system.md`, `perturbed_pendulum.md`, `point_vortices_linear.md`, `rigid_body.md`, `toda_lattice.md`, and `uncoupled_nonlinear_oscillator.md`.
+  - Converts hidden `@eval` trajectory plotting blocks to visible `@example` blocks in `coupled_harmonic_oscillator.md`, `guiding_center_4d.md`, `harmonic_oscillator.md`, `lotka_volterra_2d.md`, and `massless_charged_particle.md`, and adds classic literature references to `GeometricProblems.bib`.
+  - Removes a spurious `\frac{1}{2}` factor from the `LotkaVolterra4dLagrangian` module docstring so the documented Lagrangian matches `K(x, v, A, B)` and the equations on `lotka_volterra_4d.md`.
+
 ## [0.11.1] — 2026-12-29
 
 ### New Features
