@@ -47,11 +47,11 @@ function Pendulum.plot_pendulum(
 end
 
 """
-    plot_solution(i, t, q, p, h, labels[, hmod]; trange)
+    plot_solution(i, t, q, p, h, labels[, hmod]; trange, phase_space)
 
 Plot a snapshot of the pendulum solution at time index `i`. The figure contains
 a time trace of the angle, a time trace of the energy, a phase-space portrait
-with Hamiltonian level sets, and a pendulum cartoon.
+with Hamiltonian level sets (unless `phase_space = false`), and a pendulum cartoon.
 
 # Arguments
 - `i`: time index of the current frame (used for slicing `t[begin:i]`, etc.)
@@ -61,39 +61,35 @@ with Hamiltonian level sets, and a pendulum cartoon.
 
 # Keyword arguments
 - `trange = 100.0`: width of the sliding time window
+- `phase_space = true`: when `false`, omit the phase-space portrait (useful when
+  the trajectory is reconstructed via a symplectic autoencoder and the angular
+  Hamiltonian level sets are not meaningful)
 """
 function Pendulum.plot_solution(
         i, t, q, p, h, labels, hmod = nothing;
-        trange = 100.0)
-    nq = 600
-    np = 600
-    qs = range(0.0, 2π, nq)
-    ps = range(-3.0, 3.0, np)
-    params = Pendulum.default_parameters()
-    hs = [Pendulum.hamiltonian(0, _q, _p, params) for _q in qs, _p in ps]
-
-    if hmod !== nothing
-        hmods = [hmod(_q, _p) for _q in qs, _p in ps]
-        hmodt = hmod.(q, p)
-    end
-
-    # Levels covering the full range; -1.1 is below the global minimum (-1) so the
-    # entire domain is filled. The separatrix H = 1 separates libration from rotation.
-    levels = vcat([-1.1], collect(-0.9:0.3:0.9), [1.0, 2.0, 6.0])
-
+        trange = 100.0,
+        phase_space = true)
     tlims = [
         max(0.0, t[i] - trange),
         t[end] < trange ? t[end] : max(t[i], trange)
     ]
 
-    hmin = floor(min(0.0, minimum(h)))
-    hlim = ceil(max(1, min(5, maximum(h))))
+    # Filter out non-finite values (NaN/Inf from diverged predictions) before
+    # computing limits; fall back to a sensible range if nothing is finite.
+    h_finite = filter(isfinite, h)
+    hmin = isempty(h_finite) ? -1.0 : floor(min(0.0, minimum(h_finite)))
+    hlim = isempty(h_finite) ? 5.0 : ceil(max(1.0, min(5.0, maximum(h_finite))))
 
     fig = Figure(size = (1000, 400), figure_padding = 5, fontsize = 24)
 
+    # Time traces span columns 1:3 at aspect 3 when phase space is shown, and fill
+    # columns 1:5 otherwise.
+    trace_cols = phase_space ? (1:3) : (1:5)
+    trace_aspect = phase_space ? 3 : nothing
+
     ax_solution = Axis(
-        fig[1, 1:3];
-        aspect = 3,
+        fig[1, trace_cols];
+        aspect = trace_aspect,
         ylabel = "$(labels.q)($(labels.t))",
         xticklabelsvisible = false
     )
@@ -101,8 +97,8 @@ function Pendulum.plot_solution(
     lines!(ax_solution, t[begin:i], q[begin:i]; linewidth = 2)
 
     ax_hamiltonian = Axis(
-        fig[2, 1:3];
-        aspect = 3,
+        fig[2, trace_cols];
+        aspect = trace_aspect,
         xlabel = "$(labels.t)",
         ylabel = "$(labels.h)($(labels.t))"
     )
@@ -112,28 +108,46 @@ function Pendulum.plot_solution(
         linewidth = 2, label = "$(labels.h)($(labels.t))")
 
     if hmod !== nothing
+        hmodt = hmod.(q, p)
         lines!(ax_hamiltonian, t[begin:i], hmodt[begin:i]; linewidth = 2, label = "H̄(t)")
         axislegend(ax_hamiltonian; position = :lt, orientation = :horizontal)
     end
 
-    ax_phasespace = Axis(
-        fig[1:2, 4:5];
-        aspect = 1,
-        xlabel = "$(labels.q)",
-        ylabel = "$(labels.p)",
-        xticks = ([0, π, 2π], ["0", "π", "2π"])
-    )
-    contourf!(ax_phasespace, qs, ps, hs; levels)
-    if hmod !== nothing
-        contour!(ax_phasespace, qs, ps, hmods; levels, color = :black, linewidth = 2)
-    end
-    # Highlight the separatrix
-    contour!(ax_phasespace, qs, ps, hs; levels = [1.0], color = :white, linewidth = 2)
-    xlims!(ax_phasespace, 0.0, 2π)
-    ylims!(ax_phasespace, -3.0, 3.0)
+    if phase_space
+        nq = 600
+        np = 600
+        qs = range(0.0, 2π, nq)
+        ps = range(-3.0, 3.0, np)
+        params = Pendulum.default_parameters()
+        hs = [Pendulum.hamiltonian(0, _q, _p, params) for _q in qs, _p in ps]
 
-    q_plot = mod.(q[begin:i], 2π)
-    lines!(ax_phasespace, q_plot, p[begin:i]; color = :red, linewidth = 2)
+        if hmod !== nothing
+            hmods = [hmod(_q, _p) for _q in qs, _p in ps]
+        end
+
+        # Levels covering the full range; -1.1 is below the global minimum (-1) so the
+        # entire domain is filled. The separatrix H = 1 separates libration from rotation.
+        levels = vcat([-1.1], collect(-0.9:0.3:0.9), [1.0, 2.0, 6.0])
+
+        ax_phasespace = Axis(
+            fig[1:2, 4:5];
+            aspect = 1,
+            xlabel = "$(labels.q)",
+            ylabel = "$(labels.p)",
+            xticks = ([0, π, 2π], ["0", "π", "2π"])
+        )
+        contourf!(ax_phasespace, qs, ps, hs; levels)
+        if hmod !== nothing
+            contour!(ax_phasespace, qs, ps, hmods; levels, color = :black, linewidth = 2)
+        end
+        # Highlight the separatrix
+        contour!(ax_phasespace, qs, ps, hs; levels = [1.0], color = :white, linewidth = 2)
+        xlims!(ax_phasespace, 0.0, 2π)
+        ylims!(ax_phasespace, -3.0, 3.0)
+
+        q_plot = mod.(q[begin:i], 2π)
+        lines!(ax_phasespace, q_plot, p[begin:i]; color = :red, linewidth = 2)
+    end
 
     Pendulum.plot_pendulum(t[i], q[i], fig, fig[1:2, 6])
 
